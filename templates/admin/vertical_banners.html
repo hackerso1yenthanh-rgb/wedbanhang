@@ -1,0 +1,257 @@
+{% extends "admin/base.html" %}
+
+{% block page_title %}Quản lý Banner Dọc 2 Bên{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> 
+            <strong>Banner Dọc:</strong> Hiển thị cố định 2 bên màn hình (Fixed position). 
+            Kích thước đề xuất: <strong>160x600px</strong>. 
+            Tự động ẩn trên màn hình nhỏ hơn 1400px.
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left Vertical Banner -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-arrow-left"></i> Banner Trái (Left)
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="position" value="left-vertical">
+                    
+                    <div class="mb-3">
+                        <label for="left_title" class="form-label">
+                            <i class="fas fa-heading"></i> Tiêu đề chính *
+                        </label>
+                        <input type="text" class="form-control" id="left_title" name="title" 
+                               value="{{ left_banner[1] if left_banner else 'TẶNG MÀN OLED 240Hz' }}" 
+                               required maxlength="50">
+                        <div class="form-text">Tối đa 50 ký tự</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="left_subtitle" class="form-label">
+                            <i class="fas fa-align-left"></i> Phụ đề
+                        </label>
+                        <input type="text" class="form-control" id="left_subtitle" name="subtitle" 
+                               value="{{ left_banner[2] if left_banner else 'Khi mua PC Gaming' }}" 
+                               maxlength="50">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="left_image" class="form-label">
+                            <i class="fas fa-image"></i> Hình ảnh (160x600px)
+                        </label>
+                        <input type="file" class="form-control" id="left_image" name="image" 
+                               accept="image/*">
+                        <div class="form-text">Để trống nếu chỉ muốn cập nhật text. Kích thước đề xuất: 160x600px</div>
+                        
+                        {% if left_banner and left_banner[3] %}
+                        <div class="mt-3 text-center">
+                            <div class="border rounded p-2 d-inline-block" style="background: #f8f9fa;">
+                                {% if left_banner[3] and left_banner[3] != 'banner_left_vertical.jpg' %}
+                                <img src="{{ url_for('static', filename='images/' + left_banner[3]) }}" 
+                                     style="max-width: 160px; max-height: 300px; object-fit: contain;"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div style="display:none; width: 160px; height: 200px; background: linear-gradient(180deg, #0066FF 0%, #00CCFF 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; text-align: center; padding: 20px;">
+                                    {{ left_banner[1] }}<br><small>{{ left_banner[2] }}</small>
+                                </div>
+                                {% else %}
+                                <div style="width: 160px; height: 200px; background: linear-gradient(180deg, #0066FF 0%, #00CCFF 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; text-align: center; padding: 20px;">
+                                    {{ left_banner[1] }}<br><small style="font-weight: normal; margin-top: 10px; display: block;">{{ left_banner[2] }}</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="small text-muted mt-2">Ảnh hiện tại</div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="left_link" class="form-label">
+                            <i class="fas fa-link"></i> Link đích
+                        </label>
+                        <input type="url" class="form-control" id="left_link" name="link_url" 
+                               value="{{ left_banner[4] if left_banner else '/products' }}" 
+                               placeholder="https://example.com hoặc /products">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="left_button" class="form-label">
+                            <i class="fas fa-mouse-pointer"></i> Text nút
+                        </label>
+                        <input type="text" class="form-control" id="left_button" name="button_text" 
+                               value="{{ left_banner[5] if left_banner else 'Xem ngay' }}" 
+                               maxlength="20">
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="left_active" 
+                                   name="is_active" {{ 'checked' if not left_banner or left_banner[8] }}>
+                            <label class="form-check-label" for="left_active">
+                                <i class="fas fa-eye"></i> Hiển thị banner
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-save"></i> Lưu Banner Trái
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Vertical Banner -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-arrow-right"></i> Banner Phải (Right)
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="position" value="right-vertical">
+                    
+                    <div class="mb-3">
+                        <label for="right_title" class="form-label">
+                            <i class="fas fa-heading"></i> Tiêu đề chính *
+                        </label>
+                        <input type="text" class="form-control" id="right_title" name="title" 
+                               value="{{ right_banner[1] if right_banner else 'GIẢM 2%' }}" 
+                               required maxlength="50">
+                        <div class="form-text">Tối đa 50 ký tự</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="right_subtitle" class="form-label">
+                            <i class="fas fa-align-left"></i> Phụ đề
+                        </label>
+                        <input type="text" class="form-control" id="right_subtitle" name="subtitle" 
+                               value="{{ right_banner[2] if right_banner else 'Cho học sinh sinh viên' }}" 
+                               maxlength="50">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="right_image" class="form-label">
+                            <i class="fas fa-image"></i> Hình ảnh (160x600px)
+                        </label>
+                        <input type="file" class="form-control" id="right_image" name="image" 
+                               accept="image/*">
+                        <div class="form-text">Để trống nếu chỉ muốn cập nhật text. Kích thước đề xuất: 160x600px</div>
+                        
+                        {% if right_banner and right_banner[3] %}
+                        <div class="mt-3 text-center">
+                            <div class="border rounded p-2 d-inline-block" style="background: #f8f9fa;">
+                                {% if right_banner[3] and right_banner[3] != 'banner_right_vertical.jpg' %}
+                                <img src="{{ url_for('static', filename='images/' + right_banner[3]) }}" 
+                                     style="max-width: 160px; max-height: 300px; object-fit: contain;"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div style="display:none; width: 160px; height: 200px; background: linear-gradient(180deg, #FF3366 0%, #FF6699 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; text-align: center; padding: 20px;">
+                                    {{ right_banner[1] }}<br><small>{{ right_banner[2] }}</small>
+                                </div>
+                                {% else %}
+                                <div style="width: 160px; height: 200px; background: linear-gradient(180deg, #FF3366 0%, #FF6699 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; text-align: center; padding: 20px;">
+                                    {{ right_banner[1] }}<br><small style="font-weight: normal; margin-top: 10px; display: block;">{{ right_banner[2] }}</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="small text-muted mt-2">Ảnh hiện tại</div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="right_link" class="form-label">
+                            <i class="fas fa-link"></i> Link đích
+                        </label>
+                        <input type="url" class="form-control" id="right_link" name="link_url" 
+                               value="{{ right_banner[4] if right_banner else '/products' }}" 
+                               placeholder="https://example.com hoặc /products">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="right_button" class="form-label">
+                            <i class="fas fa-mouse-pointer"></i> Text nút
+                        </label>
+                        <input type="text" class="form-control" id="right_button" name="button_text" 
+                               value="{{ right_banner[5] if right_banner else 'Xem ngay' }}" 
+                               maxlength="20">
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="right_active" 
+                                   name="is_active" {{ 'checked' if not right_banner or right_banner[8] }}>
+                            <label class="form-check-label" for="right_active">
+                                <i class="fas fa-eye"></i> Hiển thị banner
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-save"></i> Lưu Banner Phải
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-eye"></i> Xem trước Banner Dọc
+                </h5>
+            </div>
+            <div class="card-body" style="background: #f0f0f0; min-height: 400px; position: relative;">
+                <div class="text-center text-muted mb-3">
+                    <i class="fas fa-desktop fa-3x mb-2"></i>
+                    <p>Banner sẽ hiển thị cố định 2 bên màn hình khi người dùng scroll trang</p>
+                </div>
+                
+                <!-- Simulated left banner -->
+                <div style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 80px; height: 300px; background: linear-gradient(180deg, #0066FF 0%, #00CCFF 100%); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; font-size: 10px; text-align: center; padding: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                    <div style="font-weight: bold; margin-bottom: 5px;">{{ left_banner[1] if left_banner else 'Banner Trái' }}</div>
+                    <div style="font-size: 8px;">{{ left_banner[2] if left_banner else 'Phụ đề' }}</div>
+                </div>
+                
+                <!-- Simulated right banner -->
+                <div style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 80px; height: 300px; background: linear-gradient(180deg, #FF3366 0%, #FF6699 100%); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; font-size: 10px; text-align: center; padding: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                    <div style="font-weight: bold; margin-bottom: 5px;">{{ right_banner[1] if right_banner else 'Banner Phải' }}</div>
+                    <div style="font-size: 8px;">{{ right_banner[2] if right_banner else 'Phụ đề' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i> 
+            <strong>Lưu ý:</strong>
+            <ul class="mb-0 mt-2">
+                <li>Banner dọc chỉ hiển thị trên màn hình rộng (≥ 1400px)</li>
+                <li>Người dùng có thể đóng banner bằng nút X</li>
+                <li>Kích thước đề xuất: 160x600px (Tỷ lệ 4:15)</li>
+                <li>Nếu không upload ảnh, sẽ dùng gradient màu mặc định với text</li>
+                <li>File ảnh chấp nhận: PNG, JPG, JPEG, GIF, WEBP</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

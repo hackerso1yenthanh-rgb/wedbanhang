@@ -1,0 +1,169 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Sửa' if banner else 'Thêm' }} Banner{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2>
+            <i class="fas fa-{{ 'edit' if banner else 'plus' }} text-primary"></i> 
+            {{ 'Chỉnh sửa' if banner else 'Thêm' }} Banner Quảng Cáo
+        </h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.inline_banners') }}">Banner Quảng Cáo</a></li>
+                <li class="breadcrumb-item active">{{ 'Sửa' if banner else 'Thêm' }}</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Thông tin Banner</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tiêu đề <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="title" 
+                                   value="{{ banner[1] if banner else '' }}" 
+                                   placeholder="VD: TỰ BUILD PC THEO Ý BẠN" required>
+                            <small class="text-muted">Tiêu đề chính của banner</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Phụ đề</label>
+                            <input type="text" class="form-control" name="subtitle" 
+                                   value="{{ banner[2] if banner else '' }}" 
+                                   placeholder="VD: Giá chỉ từ 3.990.000đ - Trả góp 0%">
+                            <small class="text-muted">Dòng chữ phụ bên dưới tiêu đề</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Link đến</label>
+                            <input type="url" class="form-control" name="link" 
+                                   value="{{ banner[3] if banner else '' }}" 
+                                   placeholder="https://...">
+                            <small class="text-muted">URL khi click vào banner (để trống nếu không cần)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Hình ảnh</label>
+                            {% if banner and banner[4] %}
+                            <div class="mb-2">
+                                <img src="{{ url_for('static', filename='images/' + banner[4]) }}" 
+                                     style="max-width: 300px; border: 1px solid #ddd; border-radius: 8px;" 
+                                     alt="Current image">
+                                <p class="text-muted mb-0"><small>Hình ảnh hiện tại</small></p>
+                            </div>
+                            {% endif %}
+                            <input type="file" class="form-control" name="image" accept="image/*">
+                            <small class="text-muted">Chọn hình ảnh cho banner (khuyến nghị: 500x200px)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Màu nền</label>
+                            <div class="input-group">
+                                <input type="color" class="form-control form-control-color" 
+                                       id="colorPicker" name="background_color" 
+                                       value="{{ banner[5] if banner else '#0984e3' }}">
+                                <input type="text" class="form-control" id="colorText" 
+                                       value="{{ banner[5] if banner else '#0984e3' }}" readonly>
+                            </div>
+                            <small class="text-muted">Màu nền gradient cho banner</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Vị trí hiển thị</label>
+                            <input type="number" class="form-control" name="position" 
+                                   value="{{ banner[6] if banner else 0 }}" min="0">
+                            <small class="text-muted">Số thứ tự hiển thị (0 = hiển thị đầu tiên)</small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> {{ 'Cập nhật' if banner else 'Thêm' }} Banner
+                            </button>
+                            <a href="{{ url_for('admin.inline_banners') }}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-eye"></i> Xem trước</h6>
+                </div>
+                <div class="card-body">
+                    <div id="preview" style="background: linear-gradient(135deg, #0984e3 0%, #00b894 100%); 
+                                              border-radius: 12px; padding: 20px; min-height: 150px; 
+                                              display: flex; align-items: center; color: white;">
+                        <div class="w-100">
+                            <h5 class="fw-bold mb-2" id="previewTitle">{{ banner[1] if banner else 'Tiêu đề banner' }}</h5>
+                            <p class="mb-0" id="previewSubtitle">{{ banner[2] if banner else 'Phụ đề mô tả' }}</p>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-info-circle"></i>
+                            <small>Banner sẽ hiển thị giữa các section trên trang chủ</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-warning">
+                    <h6 class="mb-0"><i class="fas fa-lightbulb"></i> Gợi ý</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Kích thước ảnh khuyến nghị: <strong>500x200px</strong></li>
+                        <li>Banner hiển thị sau mỗi 3 section</li>
+                        <li>Sử dụng màu sắc nổi bật để thu hút</li>
+                        <li>Tiêu đề ngắn gọn, dễ đọc</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Sync color picker
+document.getElementById('colorPicker').addEventListener('input', function(e) {
+    document.getElementById('colorText').value = e.target.value;
+    updatePreview();
+});
+
+// Live preview
+document.querySelector('input[name="title"]').addEventListener('input', updatePreview);
+document.querySelector('input[name="subtitle"]').addEventListener('input', updatePreview);
+
+function updatePreview() {
+    const title = document.querySelector('input[name="title"]').value || 'Tiêu đề banner';
+    const subtitle = document.querySelector('input[name="subtitle"]').value || 'Phụ đề mô tả';
+    const color = document.getElementById('colorPicker').value;
+    
+    document.getElementById('previewTitle').textContent = title;
+    document.getElementById('previewSubtitle').textContent = subtitle;
+    document.getElementById('preview').style.background = `linear-gradient(135deg, ${color} 0%, #00b894 100%)`;
+}
+</script>
+
+<style>
+.form-control-color {
+    width: 60px;
+    height: 38px;
+}
+</style>
+{% endblock %}

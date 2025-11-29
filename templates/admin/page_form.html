@@ -1,0 +1,170 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}{{ 'Chỉnh Sửa' if page else 'Thêm' }} Trang{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-{{ 'edit' if page else 'plus' }}"></i>
+            {{ 'Chỉnh Sửa' if page else 'Thêm' }} Trang
+        </h2>
+        <a href="{{ url_for('admin.pages') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Quay Lại
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" class="needs-validation" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <i class="fas fa-file-alt"></i> Thông Tin Trang
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Slug (URL) <span class="text-danger">*</span></label>
+                            <input type="text" name="slug" class="form-control" 
+                                   value="{{ page[1] if page else '' }}" 
+                                   placeholder="vd: about, warranty-policy" 
+                                   pattern="[a-z0-9-]+"
+                                   required>
+                            <div class="form-text">
+                                Chỉ dùng chữ thường, số và dấu gạch ngang. 
+                                URL sẽ là: <strong>/page/<span id="slugPreview">{{ page[1] if page else 'slug' }}</span></strong>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Tiêu Đề <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control" 
+                                   value="{{ page[2] if page else '' }}" 
+                                   placeholder="Nhập tiêu đề trang" 
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nội Dung</label>
+                            <textarea name="content" id="pageContent" class="form-control" rows="15" 
+                                      placeholder="Nhập nội dung trang (hỗ trợ HTML)">{{ page[3] if page else '' }}</textarea>
+                            <div class="form-text">
+                                Có thể sử dụng HTML: &lt;h2&gt;, &lt;h3&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;ol&gt;, &lt;strong&gt;, etc.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mô Tả Meta (SEO)</label>
+                            <textarea name="meta_description" class="form-control" rows="2" 
+                                      placeholder="Mô tả ngắn gọn về trang (dùng cho SEO)">{{ page[4] if page else '' }}</textarea>
+                            <div class="form-text">Tối đa 160 ký tự</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <i class="fas fa-cog"></i> Cài Đặt
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Thứ Tự Hiển Thị</label>
+                            <input type="number" name="display_order" class="form-control" 
+                                   value="{{ page[6] if page else 0 }}" min="0">
+                            <div class="form-text">Số nhỏ sẽ hiển thị trước</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input type="checkbox" name="is_active" class="form-check-input" 
+                                       id="isActive" {{ 'checked' if not page or page[5] else '' }}>
+                                <label class="form-check-label" for="isActive">
+                                    Kích Hoạt Trang
+                                </label>
+                            </div>
+                            <div class="form-text">Trang sẽ hiển thị công khai khi được kích hoạt</div>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save"></i> {{ 'Cập Nhật' if page else 'Tạo Trang' }}
+                            </button>
+                            {% if page %}
+                            <a href="/page/{{ page[1] }}" target="_blank" class="btn btn-info">
+                                <i class="fas fa-external-link-alt"></i> Xem Trang
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <i class="fas fa-lightbulb"></i> Gợi Ý HTML
+                    </div>
+                    <div class="card-body">
+                        <small>
+                            <strong>Tiêu đề:</strong><br>
+                            <code>&lt;h2&gt;Tiêu đề&lt;/h2&gt;</code><br>
+                            <code>&lt;h3&gt;Tiêu đề phụ&lt;/h3&gt;</code><br><br>
+                            
+                            <strong>Đoạn văn:</strong><br>
+                            <code>&lt;p&gt;Nội dung...&lt;/p&gt;</code><br><br>
+                            
+                            <strong>Danh sách:</strong><br>
+                            <code>&lt;ul&gt;&lt;li&gt;Mục 1&lt;/li&gt;&lt;/ul&gt;</code><br>
+                            <code>&lt;ol&gt;&lt;li&gt;Bước 1&lt;/li&gt;&lt;/ol&gt;</code><br><br>
+                            
+                            <strong>In đậm:</strong><br>
+                            <code>&lt;strong&gt;Văn bản&lt;/strong&gt;</code><br><br>
+                            
+                            <strong>Link:</strong><br>
+                            <code>&lt;a href="..."&gt;Liên kết&lt;/a&gt;</code>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+// Preview slug
+document.querySelector('input[name="slug"]').addEventListener('input', function(e) {
+    let slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/--+/g, '-');
+    e.target.value = slug;
+    document.getElementById('slugPreview').textContent = slug || 'slug';
+});
+
+// Form validation
+(function() {
+    'use strict';
+    var forms = document.querySelectorAll('.needs-validation');
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Đặt hàng thành công - TechShop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-body text-center p-5">
+                    <div class="mb-4">
+                        <i class="fas fa-check-circle fa-5x text-success"></i>
+                    </div>
+                    
+                    <h1 class="text-success mb-3">Đặt hàng thành công!</h1>
+                    <p class="text-muted mb-4">
+                        Cảm ơn bạn đã mua hàng tại TechShop. Đơn hàng của bạn đã được xử lý thành công.
+                    </p>
+
+                    <div class="order-details bg-light p-4 rounded mb-4">
+                        <h5 class="mb-3">Thông tin đơn hàng</h5>
+                        <div class="row text-start">
+                            <div class="col-sm-6">
+                                <strong>Mã đơn hàng:</strong><br>
+                                <span class="text-primary">#{{ order[0] }}</span>
+                            </div>
+                            <div class="col-sm-6">
+                                <strong>Ngày đặt:</strong><br>
+                                {{ order[4] }}
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row text-start">
+                            <div class="col-sm-6">
+                                <strong>Tổng tiền:</strong><br>
+                                <span class="h5 text-primary">{{ "{:,.0f}".format(order[2]) }} ₫</span>
+                            </div>
+                            <div class="col-sm-6">
+                                <strong>Trạng thái:</strong><br>
+                                <span class="badge bg-warning">{{ order[3] }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info" role="alert">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle"></i> Thông tin giao hàng
+                        </h6>
+                        <p class="mb-0">
+                            Đơn hàng của bạn sẽ được xử lý trong vòng 24 giờ và giao hàng trong 2-3 ngày làm việc.
+                            Chúng tôi sẽ gửi email thông báo khi đơn hàng được vận chuyển.
+                        </p>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                        <a href="{{ url_for('index') }}" class="btn btn-primary">
+                            <i class="fas fa-home"></i> Về trang chủ
+                        </a>
+                        <a href="{{ url_for('products') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-shopping-bag"></i> Tiếp tục mua sắm
+                        </a>
+                    </div>
+
+                    <div class="mt-4">
+                        <h6>Chia sẻ:</h6>
+                        <div class="d-flex gap-2 justify-content-center">
+                            <button class="btn btn-outline-primary btn-sm">
+                                <i class="fab fa-facebook-f"></i>
+                            </button>
+                            <button class="btn btn-outline-info btn-sm">
+                                <i class="fab fa-twitter"></i>
+                            </button>
+                            <button class="btn btn-outline-success btn-sm">
+                                <i class="fab fa-whatsapp"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Services -->
+            <div class="row mt-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-truck fa-2x text-primary mb-2"></i>
+                            <h6>Theo dõi đơn hàng</h6>
+                            <small class="text-muted">Cập nhật trạng thái giao hàng real-time</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-headset fa-2x text-primary mb-2"></i>
+                            <h6>Hỗ trợ 24/7</h6>
+                            <small class="text-muted">Đội ngũ chăm sóc khách hàng luôn sẵn sàng</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-shield-alt fa-2x text-primary mb-2"></i>
+                            <h6>Bảo hành</h6>
+                            <small class="text-muted">Chính sách bảo hành toàn diện</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Confetti effect (optional - requires canvas-confetti library)
+// You can include this library: https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js
+
+// Simple celebration effect without external library
+document.addEventListener('DOMContentLoaded', function() {
+    // Add a simple animation to the success icon
+    const successIcon = document.querySelector('.fa-check-circle');
+    if (successIcon) {
+        successIcon.style.animation = 'bounce 0.6s ease-in-out';
+        
+        // Add bounce animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes bounce {
+                0%, 20%, 60%, 100% {
+                    transform: translateY(0);
+                }
+                40% {
+                    transform: translateY(-20px);
+                }
+                80% {
+                    transform: translateY(-10px);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    // Auto-redirect to home page after 30 seconds (optional)
+    setTimeout(function() {
+        const redirectConfirm = confirm('Bạn có muốn quay về trang chủ không?');
+        if (redirectConfirm) {
+            window.location.href = '{{ url_for("index") }}';
+        }
+    }, 30000);
+});
+
+// Print order details
+function printOrder() {
+    window.print();
+}
+
+// Copy order ID to clipboard
+function copyOrderId() {
+    const orderId = '#{{ order[0] }}';
+    navigator.clipboard.writeText(orderId).then(function() {
+        alert('Đã sao chép mã đơn hàng: ' + orderId);
+    });
+}
+
+// Social sharing functions
+function shareOnFacebook() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent('Vừa mua hàng thành công tại TechShop!');
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`, '_blank');
+}
+
+function shareOnTwitter() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent('Vừa mua hàng thành công tại TechShop! #TechShop #Shopping');
+    window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
+}
+
+// Add click events to social buttons
+document.addEventListener('DOMContentLoaded', function() {
+    const facebookBtn = document.querySelector('.fab.fa-facebook-f').closest('button');
+    const twitterBtn = document.querySelector('.fab.fa-twitter').closest('button');
+    
+    if (facebookBtn) facebookBtn.addEventListener('click', shareOnFacebook);
+    if (twitterBtn) twitterBtn.addEventListener('click', shareOnTwitter);
+});
+</script>
+{% endblock %}

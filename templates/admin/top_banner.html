@@ -1,0 +1,293 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý Top Banner{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-image me-2"></i> Quản lý Top Banner</h2>
+        <span class="badge bg-info">Banner hiển thị trên cùng website</span>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>{{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <!-- Form chỉnh sửa -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h5 class="mb-0 text-white"><i class="fas fa-edit me-2"></i> Cấu hình Banner</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" id="bannerForm">
+                        
+                        <!-- Upload File -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-cloud-upload-alt text-primary me-1"></i> 
+                                Tải lên hình ảnh banner
+                            </label>
+                            <input type="file" name="banner_image" class="form-control form-control-lg" 
+                                   accept="image/*" id="fileInput" onchange="previewImage(event)">
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i> 
+                                Chọn file hình ảnh từ máy tính (PNG, JPG, WEBP - Tối đa 2MB)
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-4">
+                            <span class="badge bg-secondary">HOẶC</span>
+                        </div>
+
+                        <!-- URL Input -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-link text-success me-1"></i> 
+                                URL hình ảnh banner
+                            </label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text"><i class="fas fa-globe"></i></span>
+                                <input type="text" name="image_url" class="form-control" 
+                                       value="{{ banner[1] if banner else '' }}" 
+                                       placeholder="https://example.com/banner.png"
+                                       id="urlInput">
+                            </div>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i> 
+                                Dán link hình ảnh từ internet (Kích thước đề xuất: 1920x100px)
+                            </div>
+                        </div>
+
+                        <!-- Link URL -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-external-link-alt text-warning me-1"></i> 
+                                Link đích khi click banner
+                            </label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text"><i class="fas fa-mouse-pointer"></i></span>
+                                <input type="text" name="link_url" class="form-control" 
+                                       value="{{ banner[2] if banner else '#' }}" 
+                                       placeholder="https://example.com/promotion">
+                            </div>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i> 
+                                Người dùng sẽ được chuyển đến link này khi click vào banner
+                            </div>
+                        </div>
+
+                        <!-- Banner Height -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-arrows-alt-v text-info me-1"></i> 
+                                Chiều cao banner (px)
+                            </label>
+                            <input type="number" name="banner_height" class="form-control form-control-lg" 
+                                   value="{{ banner[4] if banner and banner|length > 4 else '100' }}" 
+                                   min="50" max="200" placeholder="100">
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i> 
+                                Chiều cao hiển thị banner (50-200px). Mặc định: 100px
+                            </div>
+                        </div>
+
+                        <!-- Active Status -->
+                        <div class="mb-4">
+                            <div class="form-check form-switch">
+                                <input type="checkbox" name="is_active" class="form-check-input" 
+                                       id="isActive" value="1" 
+                                       style="width: 50px; height: 25px; cursor: pointer;"
+                                       {% if not banner or banner[3] == 1 %}checked{% endif %}>
+                                <label class="form-check-label fw-bold ms-2" for="isActive" style="font-size: 1.1rem;">
+                                    <i class="fas fa-eye text-success me-1"></i> 
+                                    Hiển thị banner trên website
+                                </label>
+                            </div>
+                            <div class="form-text ms-5">
+                                Bật/tắt để ẩn hiện banner ngay lập tức
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg flex-fill">
+                                <i class="fas fa-save me-2"></i> Lưu thay đổi
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-lg" onclick="resetForm()">
+                                <i class="fas fa-undo me-2"></i> Reset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview & Info -->
+        <div class="col-lg-5">
+            <!-- Preview -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-eye me-2"></i> Xem trước banner</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if banner and banner[1] %}
+                    <div style="background: linear-gradient(135deg, #0066cc 0%, #0099ff 100%); padding: 0;">
+                        <img src="{{ banner[1] }}" alt="Banner Preview" id="previewImg"
+                             style="width: 100%; height: auto; display: block; max-height: 100px; object-fit: cover;">
+                    </div>
+                    <div class="p-3 bg-light">
+                        <small class="text-muted">
+                            <i class="fas fa-check-circle text-success"></i> Banner đang hoạt động
+                        </small>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-image fa-4x mb-3" style="opacity: 0.3;"></i>
+                        <p class="mb-0"><strong>Chưa có banner</strong></p>
+                        <small>Upload hình hoặc nhập URL để xem trước</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Thông tin hiện tại -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i> Thông tin banner hiện tại</h6>
+                </div>
+                <div class="card-body">
+                    {% if banner %}
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr>
+                            <td class="text-muted" width="40%">Trạng thái:</td>
+                            <td>
+                                {% if banner[3] == 1 %}
+                                <span class="badge bg-success"><i class="fas fa-check"></i> Đang hiển thị</span>
+                                {% else %}
+                                <span class="badge bg-secondary"><i class="fas fa-times"></i> Đã ẩn</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Nguồn ảnh:</td>
+                            <td>
+                                {% if banner[1].startswith('http') %}
+                                <span class="badge bg-info">URL</span>
+                                {% else %}
+                                <span class="badge bg-primary">Upload</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Link đích:</td>
+                            <td><small>{{ banner[2] }}</small></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Cập nhật:</td>
+                            <td><small>{{ banner[4] if banner|length > 4 else 'N/A' }}</small></td>
+                        </tr>
+                    </table>
+                    {% else %}
+                    <p class="text-muted text-center mb-0">
+                        <i class="fas fa-exclamation-circle"></i> Chưa có dữ liệu
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Hướng dẫn -->
+            <div class="card shadow-sm">
+                <div class="card-header" style="background: #f8f9fa;">
+                    <h6 class="mb-0"><i class="fas fa-lightbulb text-warning me-2"></i> Hướng dẫn</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Kích thước đề xuất:</strong> 1920x100px
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Định dạng:</strong> PNG, JPG, WEBP
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Dung lượng:</strong> Tối đa 2MB
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Vị trí:</strong> Trên cùng website
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Responsive:</strong> Tự động co giãn
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Click:</strong> Chuyển đến link đích
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function previewImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('previewImg').src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+}
+
+function resetForm() {
+    if (confirm('Bạn có chắc muốn reset form?')) {
+        document.getElementById('bannerForm').reset();
+    }
+}
+
+// Live preview URL input
+document.getElementById('urlInput').addEventListener('input', function(e) {
+    const url = e.target.value;
+    if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+        document.getElementById('previewImg').src = url;
+    }
+});
+</script>
+
+<style>
+.bg-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+.card {
+    border: none;
+}
+.form-control:focus, .form-check-input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+}
+.btn-primary:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+</style>
+{% endblock %}

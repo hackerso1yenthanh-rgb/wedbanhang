@@ -1,0 +1,2291 @@
+{% extends "base.html" %}
+
+{% block title %}Trang chủ - TechShop{% endblock %}
+
+{% block content %}
+<!-- Popup Notification -->
+{% if popup_notification %}
+<div id="promoPopup" class="promo-popup-overlay">
+    <div class="promo-popup-content" style="max-width: {{ popup_notification[6] }}px;">
+        <button class="promo-popup-close" onclick="closePromoPopup()">&times;</button>
+        <div class="promo-popup-inner">
+            {% if popup_notification[3] %}
+            <!-- Custom Image Mode -->
+            <img src="{{ url_for('static', filename='images/' + popup_notification[3]) }}" 
+                 style="width: 100%; border-radius: 20px; margin-bottom: 20px;">
+            {% else %}
+            <!-- Default Black Friday Style -->
+            <div class="promo-flame-bg"></div>
+            <div class="promo-flame-icon">🔥</div>
+            {% endif %}
+            
+            <h1 class="promo-title">{{ popup_notification[1]|safe }}</h1>
+            
+            {% if popup_notification[2] %}
+            <p class="promo-subtitle">{{ popup_notification[2]|safe }}</p>
+            {% endif %}
+            
+            <button class="promo-shop-now" onclick="closePromoPopup()">
+                {{ popup_notification[4] }}
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Main Banner Section -->
+<section class="main-banner-section py-3 bg-light">
+    <div class="container">
+        <!-- Top Row: Main Carousel + Side Banners -->
+        <div class="row g-3 mb-3">
+            <!-- Main Banner Carousel -->
+            <div class="col-lg-8">
+                <div id="mainBannerCarousel" class="carousel slide main-carousel" data-bs-ride="carousel" data-bs-interval="5000">
+                    {% if main_banners|length > 1 %}
+                    <div class="carousel-indicators">
+                        {% for banner in main_banners %}
+                        <button type="button" data-bs-target="#mainBannerCarousel" data-bs-slide-to="{{ loop.index0 }}" 
+                                {% if loop.first %}class="active"{% endif %}></button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="carousel-inner rounded">
+                        {% for banner in main_banners %}
+                        <div class="carousel-item {% if loop.first %}active{% endif %}">
+                            <div class="main-banner-slide" style="background-image: url('{{ url_for('static', filename='images/' + banner[3]) }}');">
+                                <div class="banner-overlay"></div>
+                                <div class="container h-100">
+                                    <div class="banner-content">
+                                        <div class="row align-items-center h-100">
+                                            <div class="col-md-6">
+                                                <div class="text-content p-4">
+                                                    <h1 class="banner-title fw-bold mb-3" style="font-size: 2.5rem; line-height: 1.2; color: #ffffff; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">{{ banner[1] }}</h1>
+                                                    <p class="banner-subtitle mb-4" style="font-size: 1.2rem; line-height: 1.4; color: #f8f9fa; text-shadow: 1px 1px 2px rgba(0,0,0,0.6);">{{ banner[2] }}</p>
+                                                    {% if banner[4] and banner[5] %}
+                                                    <a href="{{ banner[4] }}" class="btn btn-primary btn-lg px-5 py-3 shadow">
+                                                        {{ banner[5] }} <i class="fas fa-arrow-right ms-2"></i>
+                                                    </a>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if main_banners|length > 1 %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#mainBannerCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#mainBannerCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Right Side Small Banners -->
+            <div class="col-lg-4">
+                <div class="d-flex flex-column gap-3 h-100">
+                    {% for banner in right_banners %}
+                    <div class="side-banner-item flex-fill" style="border-radius: 12px; overflow: hidden; position: relative; min-height: 215px;">
+                        {% if banner[3] and banner[3] != 'banner_right1.jpg' and banner[3] != 'banner_right2.jpg' %}
+                        <img src="{{ url_for('static', filename='images/' + banner[3]) }}" alt="{{ banner[1] }}" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;">
+                        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 40%, rgba(0,0,0,0.3) 70%, transparent 100%); z-index: 1;"></div>
+                        {% else %}
+                        <div style="width: 100%; height: 100%; background: linear-gradient(135deg, {% if loop.index == 1 %}#4facfe 0%, #00f2fe 100%{% else %}#a8c0ff 0%, #3f2b96 100%{% endif %}); position: absolute; top: 0; left: 0;"></div>
+                        {% endif %}
+                        <a href="{{ banner[4] if banner[4] else '#' }}" class="text-decoration-none d-block h-100 position-relative" style="z-index: 2;">
+                            <div class="d-flex align-items-start h-100 text-white p-4">
+                                <div class="side-banner-content">
+                                    <h5 class="side-banner-title mb-2 fw-bold" style="font-size: 1.2rem; line-height: 1.3; color: #ffffff; text-shadow: 3px 3px 8px rgba(0,0,0,1), 0 0 15px rgba(0,0,0,0.8), 1px 1px 3px rgba(0,0,0,1);">{{ banner[1] }}</h5>
+                                    <p class="side-banner-subtitle mb-0" style="font-size: 0.95rem; line-height: 1.4; color: #ffffff; text-shadow: 2px 2px 6px rgba(0,0,0,1), 0 0 12px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,1);">{{ banner[2] }}</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                    {% if right_banners|length == 0 %}
+                    <!-- Default banners if empty -->
+                    <div class="side-banner-item flex-fill" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-radius: 12px; overflow: hidden; position: relative; height: 100%;">
+                        <div class="d-flex align-items-center h-100 text-white p-4">
+                            <div>
+                                <h5 class="mb-2 fw-bold">Tặng màn hình GAMING 240Hz</h5>
+                                <p class="mb-0">Khi mua PC Gaming</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="side-banner-item flex-fill" style="background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%); border-radius: 12px; overflow: hidden; position: relative; height: 100%;">
+                        <div class="d-flex align-items-center h-100 text-white p-4">
+                            <div>
+                                <h5 class="mb-2 fw-bold">Giảm lên đến 26%</h5>
+                                <p class="mb-0">Bàn phím cơ Gaming</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Middle Row: Promotion Banners (2 banners 50% each) -->
+        <div class="row g-3 mb-3">
+            {% for banner in promotion_banners %}
+            <div class="col-lg-6 col-md-6">
+                <div class="promotion-banner-item" style="background-image: url('{{ url_for('static', filename='images/' + banner[3]) }}'); background-size: cover; background-position: center; height: 200px; border-radius: 12px; overflow: hidden; position: relative;">
+                    {% if banner[3] and banner[3].startswith('banner_') %}
+                    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.3) 50%, transparent 100%); z-index: 1;"></div>
+                    {% else %}
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, {% if loop.index == 1 %}#8B5CF6 0%, #6366F1 100%{% else %}#3B82F6 0%, #2563EB 100%{% endif %}); position: absolute; top: 0; left: 0;"></div>
+                    {% endif %}
+                    <a href="{{ banner[4] if banner[4] else '#' }}" class="text-decoration-none d-block h-100 position-relative" style="z-index: 2;">
+                        <div class="promotion-content p-4 h-100 d-flex flex-column justify-content-end">
+                            <div class="text-content">
+                                <h4 class="promotion-title mb-2 fw-bold" style="font-size: 1.4rem; color: #ffffff; text-shadow: 2px 2px 6px rgba(0,0,0,0.9), 0 0 10px rgba(0,0,0,0.5);">{{ banner[1] }}</h4>
+                                <p class="promotion-subtitle mb-3" style="font-size: 1rem; color: #ffffff; text-shadow: 1px 1px 3px rgba(0,0,0,0.7);">{{ banner[2] }}</p>
+                                {% if banner[5] %}
+                                <span class="btn btn-light btn-sm px-3">{{ banner[5] }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Bottom Row: Deal Banners -->
+        <div class="row g-2 mb-4">
+            {% for banner in deal_banners %}
+            <div class="col-lg col-md-4 col-6">
+                <div class="deal-banner-item" style="background-image: url('{{ url_for('static', filename='images/' + banner[3]) }}'); background-size: cover; background-position: center; height: 160px; border-radius: 8px; overflow: hidden; position: relative;">
+                    {% if banner[3] and banner[3] not in ['banner_deal_weekly.jpg', 'banner_pc5060.jpg'] %}
+                    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.4) 50%, transparent 100%); z-index: 1;"></div>
+                    {% else %}
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, {{ banner[10] if banner[10] else '#0066CC' }} 0%, {{ banner[10] if banner[10] else '#0099FF' }} 100%); position: absolute; top: 0; left: 0;"></div>
+                    {% endif %}
+                    <a href="{{ banner[4] if banner[4] else '#' }}" class="text-decoration-none d-block h-100 position-relative" style="z-index: 2;">
+                        <div class="deal-content p-3 h-100 d-flex flex-column justify-content-between">
+                            <div class="text-content">
+                                <h5 class="deal-title mb-1 fw-bold" style="font-size: 1.05rem; color: #ffffff; text-shadow: 2px 2px 5px rgba(0,0,0,0.9), 0 0 10px rgba(0,0,0,0.6);">{{ banner[1] }}</h5>
+                                <p class="deal-subtitle mb-0" style="font-size: 0.85rem; color: #ffffff; text-shadow: 1px 1px 3px rgba(0,0,0,0.8);">{{ banner[2] }}</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Recently Viewed Products Section -->
+<section class="recently-viewed-section py-4" id="recently-viewed" style="background: #ffffff; display: none;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title fw-bold mb-0" style="color: #000000; font-weight: 900; font-size: 32px; border-bottom: 4px solid #ff6b6b; display: inline-block; padding-bottom: 8px; letter-spacing: -0.5px;">
+                <i class="fas fa-history"></i> Sản phẩm đã xem
+            </h2>
+            <button class="btn btn-outline-danger btn-sm" onclick="clearRecentlyViewed()">
+                <i class="fas fa-trash"></i> Xóa lịch sử
+            </button>
+        </div>
+        
+        <div id="recently-viewed-products" class="row g-4">
+            <!-- Products will be loaded here via JavaScript -->
+        </div>
+        
+        <!-- Promotional Banners After Viewed -->
+        <div class="row g-3 mt-4" id="after-viewed-banners">
+            {% if after_viewed_left or after_viewed_right %}
+            <!-- Left Banner -->
+            {% if after_viewed_left %}
+            <div class="col-md-6">
+                <a href="{{ after_viewed_left[4] if after_viewed_left[4] else '#' }}" class="text-decoration-none">
+                    <div class="promo-banner-large" style="border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.3s;">
+                        <img src="{{ url_for('static', filename='images/' + after_viewed_left[3]) }}" class="img-fluid w-100" style="display: block;">
+                    </div>
+                </a>
+            </div>
+            {% endif %}
+            
+            <!-- Right Banner -->
+            {% if after_viewed_right %}
+            <div class="col-md-6">
+                <a href="{{ after_viewed_right[4] if after_viewed_right[4] else '#' }}" class="text-decoration-none">
+                    <div class="promo-banner-large" style="border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.3s;">
+                        <img src="{{ url_for('static', filename='images/' + after_viewed_right[3]) }}" class="img-fluid w-100" style="display: block;">
+                    </div>
+                </a>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- PC bán chạy Section -->
+<section class="product-carousel-section py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            {% set pc_section = sections_data.get('pc_section', {'title': 'PC bán chạy', 'color': '#0984e3'}) %}
+            <h2 class="section-title fw-bold mb-0" style="color: #000000; font-weight: 900; font-size: 32px; border-bottom: 4px solid {{ pc_section.color }}; display: inline-block; padding-bottom: 8px; letter-spacing: -0.5px;">{{ pc_section.title }}</h2>
+            <a href="{{ url_for('products', category='pc') }}" class="btn btn-outline-primary btn-sm">
+                Xem tất cả <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        
+        <!-- Category Filter Tags -->
+        <div class="category-filters mb-4">
+            <div class="d-flex flex-wrap gap-2">
+                {% for tag in pc_section.get('filter_tags', ['Tất cả']) %}
+                <span class="filter-tag {{ 'active' if loop.first else '' }}" data-filter="{{ tag.lower() }}">{{ tag }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for product in pc_products %}
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="{{ url_for('product_detail', product_id=product[0]) }}" class="text-decoration-none">
+                    <div class="gearvn-product-card">
+                        <div class="product-image-container">
+                            <img src="{{ url_for('static', filename='images/' + (product[4] or 'placeholder.jpg')) }}" 
+                                 class="product-image" alt="{{ product[1] }}" loading="lazy"
+                                 style="background: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%); background-size: 200% 100%; animation: shimmer 1.5s infinite;"
+                                 onerror="this.src='https://via.placeholder.com/200x150/f8f9fa/6c757d?text=PC'">
+                            <div class="product-badges">
+                                <span class="badge bg-danger">-{{ (20 + loop.index % 30) }}%</span>
+                                {% if loop.index % 3 == 0 %}<span class="badge bg-warning text-dark">Bán chạy</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="product-info p-3">
+                            <h6 class="product-title mb-2">{{ product[1][:50] }}{% if product[1]|length > 50 %}...{% endif %}</h6>
+                        
+                        <!-- Product specs -->
+                        <div class="product-specs mb-2">
+                            <div class="spec-row">
+                                <span class="spec-item">Intel {{ ['i3', 'i5', 'i7', 'i9'][loop.index % 4] }}</span>
+                                <span class="spec-item">{{ [8, 16, 32][loop.index % 3] }}GB</span>
+                                <span class="spec-item">{{ ['RTX 3060', 'RTX 4060', 'RTX 4070'][loop.index % 3] }}</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-item">{{ ['500GB', '1TB', '2TB'][loop.index % 3] }}</span>
+                                <span class="spec-item">{{ ['B660', 'Z690', 'B760'][loop.index % 3] }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="product-pricing">
+                            <div class="price-row">
+                                <span class="original-price">{{ "{:,.0f}".format(product[3] * 1.2) }}₫</span>
+                                <span class="current-price">{{ "{:,.0f}".format(product[3]) }}₫</span>
+                            </div>
+                            <div class="rating-row">
+                                <div class="rating">
+                                    <span class="rating-score">{{ [4.5, 4.8, 5.0, 4.2][loop.index % 4] }}</span>
+                                    <div class="stars">
+                                        {% for i in range(5) %}
+                                        <i class="fas fa-star text-warning"></i>
+                                        {% endfor %}
+                                    </div>
+                                    <span class="rating-count">({{ (loop.index * 23) % 500 + 15 }} đánh giá)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Laptop Gaming Section -->
+<section class="product-carousel-section py-5" style="background: #ffffff;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            {% set laptop_section = sections_data.get('laptop_section', {'title': 'Laptop gaming bán chạy', 'color': '#00b894'}) %}
+            <h2 class="section-title fw-bold mb-0" style="color: #000000; font-weight: 900; font-size: 32px; border-bottom: 4px solid {{ laptop_section.color }}; display: inline-block; padding-bottom: 8px; letter-spacing: -0.5px;">{{ laptop_section.title }}</h2>
+            <a href="{{ url_for('products', category=6) }}" class="btn btn-outline-success btn-sm">
+                Xem tất cả <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        
+        <!-- Category Filter Tags -->
+        <div class="category-filters mb-4">
+            <div class="d-flex flex-wrap gap-2">
+                {% for tag in laptop_section.get('filter_tags', ['Tất cả']) %}
+                <span class="filter-tag {{ 'active' if loop.first else '' }}" data-filter="{{ tag.lower() }}">{{ tag }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for product in laptop_products %}
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="{{ url_for('product_detail', product_id=product[0]) }}" class="text-decoration-none">
+                    <div class="gearvn-product-card">
+                        <div class="product-image-container">
+                            <img src="{{ url_for('static', filename='images/' + (product[4] or 'placeholder.jpg')) }}" 
+                                 class="product-image" alt="{{ product[1] }}"
+                                 onerror="this.src='https://via.placeholder.com/200x150/f8f9fa/6c757d?text=LAPTOP'">
+                            <div class="product-badges">
+                                <span class="badge bg-danger">-{{ (15 + loop.index % 25) }}%</span>
+                                {% if loop.index % 4 == 0 %}<span class="badge bg-success">Mới</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="product-info p-3">
+                            <h6 class="product-title mb-2">{{ product[1][:50] }}{% if product[1]|length > 50 %}...{% endif %}</h6>
+                        
+                        <!-- Product specs -->
+                        <div class="product-specs mb-2">
+                            <div class="spec-row">
+                                <span class="spec-item">{{ ['i7-13620H', 'i5-12450H', 'R7-7735HS'][loop.index % 3] }}</span>
+                                <span class="spec-item">{{ [16, 32][loop.index % 2] }}GB</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-item">{{ ['RTX 4050', 'RTX 4060', 'RTX 3050'][loop.index % 3] }}</span>
+                                <span class="spec-item">{{ ['15.6', '16.0', '17.3'][loop.index % 3] }} inch</span>
+                                <span class="spec-item">{{ ['144', '165', '240'][loop.index % 3] }}Hz</span>
+                            </div>
+                        </div>
+                        
+                        <div class="product-pricing">
+                            <div class="price-row">
+                                <span class="original-price">{{ "{:,.0f}".format((product[3] + 5000000) * 1.15) }}₫</span>
+                                <span class="current-price">{{ "{:,.0f}".format(product[3] + 5000000) }}₫</span>
+                            </div>
+                            <div class="rating-row">
+                                <div class="rating">
+                                    <span class="rating-score">{{ [4.3, 4.7, 4.9, 4.1][loop.index % 4] }}</span>
+                                    <div class="stars">
+                                        {% for i in range(5) %}
+                                        <i class="fas fa-star text-warning"></i>
+                                        {% endfor %}
+                                    </div>
+                                    <span class="rating-count">({{ (loop.index * 17) % 300 + 25 }} đánh giá)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Màn hình chính hãng Section -->
+<section class="product-carousel-section py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            {% set monitor_section = sections_data.get('monitor_section', {'title': 'Màn hình chính hãng', 'color': '#e17055'}) %}
+            <h2 class="section-title fw-bold mb-0" style="color: #000000; font-weight: 900; font-size: 32px; border-bottom: 4px solid {{ monitor_section.color }}; display: inline-block; padding-bottom: 8px; letter-spacing: -0.5px;">{{ monitor_section.title }}</h2>
+            <a href="{{ url_for('products', category='monitor') }}" class="btn btn-outline-warning btn-sm">
+                Xem tất cả <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        
+        <!-- Category Filter Tags -->
+        <div class="category-filters mb-4">
+            <div class="d-flex flex-wrap gap-2">
+                {% for tag in monitor_section.get('filter_tags', ['Tất cả']) %}
+                <span class="filter-tag {{ 'active' if loop.first else '' }}" data-filter="{{ tag.lower() }}">{{ tag }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for product in monitor_products %}
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="{{ url_for('product_detail', product_id=product[0]) }}" class="text-decoration-none">
+                    <div class="gearvn-product-card">
+                        <div class="product-image-container">
+                            <img src="{{ url_for('static', filename='images/' + (product[4] or 'placeholder.jpg')) }}" 
+                                 class="product-image" alt="{{ product[1] }}"
+                                 onerror="this.src='https://via.placeholder.com/200x150/f8f9fa/6c757d?text=MONITOR'">
+                            <div class="product-badges">
+                                <span class="badge bg-danger">-{{ (10 + loop.index % 20) }}%</span>
+                            </div>
+                        </div>
+                        <div class="product-info p-3">
+                            <h6 class="product-title mb-2">{{ product[1][:50] }}{% if product[1]|length > 50 %}...{% endif %}</h6>
+                        
+                        <!-- Product specs -->
+                        <div class="product-specs mb-2">
+                            <div class="spec-row">
+                                <span class="spec-item">{{ ['24', '27', '32'][loop.index % 3] }} inch</span>
+                                <span class="spec-item">{{ ['Full HD', '2K', '4K'][loop.index % 3] }}</span>
+                            </div>
+                            <div class="spec-row">
+                                <span class="spec-item">{{ ['IPS', 'VA', 'OLED'][loop.index % 3] }}</span>
+                                <span class="spec-item">{{ ['144', '165', '240'][loop.index % 3] }}Hz</span>
+                            </div>
+                        </div>
+                        
+                        <div class="product-pricing">
+                            <div class="price-row">
+                                <span class="original-price">{{ "{:,.0f}".format((product[3] + 2000000) * 1.1) }}₫</span>
+                                <span class="current-price">{{ "{:,.0f}".format(product[3] + 2000000) }}₫</span>
+                            </div>
+                            <div class="rating-row">
+                                <div class="rating">
+                                    <span class="rating-score">{{ [4.4, 4.6, 4.8, 4.0][loop.index % 4] }}</span>
+                                    <div class="stars">
+                                        {% for i in range(5) %}
+                                        <i class="fas fa-star text-warning"></i>
+                                        {% endfor %}
+                                    </div>
+                                    <span class="rating-count">({{ (loop.index * 19) % 200 + 40 }} đánh giá)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Các Section động từ database -->
+{% set ns = namespace(section_count=0) %}
+{% for section_key, section in sections_data.items() %}
+    {% if section.is_active %}
+    {% set ns.section_count = ns.section_count + 1 %}
+    {% if section_key not in ['pc_section', 'laptop_section', 'monitor_section'] %}
+    <section class="product-carousel-section py-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title fw-bold mb-0" style="color: #000000; font-weight: 900; font-size: 32px; border-bottom: 4px solid {{ section.color }}; display: inline-block; padding-bottom: 8px; letter-spacing: -0.5px;">{{ section.title }}</h2>
+                <a href="{{ url_for('products') }}" class="btn btn-outline-primary btn-sm">
+                    Xem tất cả <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            
+            <!-- Category Filter Tags -->
+            {% if section.filter_tags %}
+            <div class="category-filters mb-4">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for tag in section.filter_tags %}
+                    <span class="filter-tag {{ 'active' if loop.first else '' }}" data-filter="{{ tag.lower() }}">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="row g-4">
+                {% set section_products = section.products if section.products else [] %}
+                {% if section_products %}
+                    {% for product in section_products[:6] %}
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                        <a href="{{ url_for('product_detail', product_id=product[0]) }}" class="text-decoration-none">
+                            <div class="gearvn-product-card">
+                                <div class="product-image-container">
+                                    <img src="{{ url_for('static', filename='images/' + (product[4] or 'placeholder.jpg')) }}" 
+                                         class="product-image" alt="{{ product[1] }}"
+                                         onerror="this.src='https://via.placeholder.com/200x150/f8f9fa/6c757d?text=Product'">
+                                    <div class="product-badges">
+                                        <span class="badge bg-danger">-{{ (10 + loop.index % 30) }}%</span>
+                                    </div>
+                                </div>
+                                <div class="product-info p-3">
+                                    <h6 class="product-title mb-2">{{ product[1][:50] }}{% if product[1]|length > 50 %}...{% endif %}</h6>
+                                    
+                                    <!-- Product specs -->
+                                    <div class="product-specs mb-2">
+                                        <div class="spec-row">
+                                            <span class="spec-item">{{ ['RGB', 'Gaming', 'Wireless'][loop.index % 3] }}</span>
+                                            <span class="spec-item">{{ ['Hot', 'New', 'Sale'][loop.index % 3] }}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="product-pricing">
+                                        <div class="price-row">
+                                            <span class="original-price">{{ "{:,.0f}".format(product[3] * 1.2) }}₫</span>
+                                            <span class="current-price">{{ "{:,.0f}".format(product[3]) }}₫</span>
+                                        </div>
+                                        <div class="rating-row">
+                                            <div class="rating">
+                                                <span class="rating-score">{{ [4.5, 4.8, 5.0, 4.2, 4.6][loop.index % 5] }}</span>
+                                                <div class="stars">
+                                                    {% for i in range(5) %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    {% endfor %}
+                                                </div>
+                                                <span class="rating-count">({{ (loop.index * 15) % 200 + 60 }} đánh giá)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12">
+                        <div class="alert alert-info text-center">
+                            <i class="fas fa-info-circle"></i> Chưa có sản phẩm trong section này
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+    {% endif %}
+    
+    <!-- Inline Banner sau 3 sections đầu tiên -->
+    {% if ns.section_count == 3 and inline_banners and inline_banners|length >= 2 %}
+        {% set banner = inline_banners[0] %}
+        {% set banner2 = inline_banners[1] %}
+        <section class="inline-banner-section py-4">
+            <div class="container">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <a href="{{ banner[3] if banner[3] else '#' }}" class="text-decoration-none">
+                            <div class="inline-banner" style="background: linear-gradient(135deg, {{ banner[5] }} 0%, {{ banner[5] }}dd 100%); border-radius: 12px; padding: 0; min-height: 200px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                                {% if banner[4] %}
+                                <img src="{{ url_for('static', filename='images/' + banner[4]) }}" 
+                                     alt="{{ banner[1] }}"
+                                     style="width: 100%; height: 200px; object-fit: cover;">
+                                {% endif %}
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <a href="{{ banner2[3] if banner2[3] else '#' }}" class="text-decoration-none">
+                            <div class="inline-banner" style="background: linear-gradient(135deg, {{ banner2[5] }} 0%, {{ banner2[5] }}dd 100%); border-radius: 12px; padding: 0; min-height: 200px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                                {% if banner2[4] %}
+                                <img src="{{ url_for('static', filename='images/' + banner2[4]) }}" 
+                                     alt="{{ banner2[1] }}"
+                                     style="width: 100%; height: 200px; object-fit: cover;">
+                                {% endif %}
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+    
+{% endfor %}
+
+<!-- Bottom promotional banners -->
+{% if bottom_banners %}
+<section class="bottom-banners py-4">
+    <div class="container">
+        <div class="row g-3">
+            {% for banner in bottom_banners[:4] %}
+            <div class="col-lg-3 col-md-6">
+                <div class="promo-banner" style="background: #ffffff; height: 100px; border-radius: 12px; overflow: hidden; border: 1px solid #e9ecef;">
+                    <a href="{{ banner[4] if banner[4] else '#' }}" class="text-decoration-none d-block h-100">
+                        <div class="promo-content text-dark p-3 text-center d-flex flex-column justify-content-center h-100">
+                            <h6 class="promo-title mb-1 fw-bold" style="color: #2d3436;">{{ banner[1] }}</h6>
+                            <small class="promo-subtitle" style="color: #636e72; opacity: 0.8;">{{ banner[2] }}</small>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Product Categories Section - Premium Edition -->
+<section class="categories-section-premium py-1" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); position: relative; overflow: hidden;">
+    <!-- Animated Background Particles -->
+    <div class="categories-particles"></div>
+    
+    <!-- Gradient Overlay -->
+    <div class="categories-gradient-overlay"></div>
+    
+    <!-- Glowing Orbs -->
+    <div class="categories-orb categories-orb-1"></div>
+    <div class="categories-orb categories-orb-2"></div>
+    <div class="categories-orb categories-orb-3"></div>
+    
+    <div class="container" style="position: relative; z-index: 2;">
+        <div class="section-header-premium text-center mb-1">
+            <div class="premium-badge-top">
+                <span class="badge-glow"></span>
+                <span class="badge-text">DANH MỤC SẢN PHẨM</span>
+            </div>
+            <h2 class="categories-title-premium">
+                <span class="title-gradient">Khám Phá</span> Bộ Sưu Tập
+            </h2>
+            <p class="categories-subtitle-premium">Lựa chọn hoàn hảo cho mọi nhu cầu công nghệ của bạn</p>
+            <div class="title-underline">
+                <span class="underline-animated"></span>
+            </div>
+        </div>
+        
+        <div class="row justify-content-center" style="row-gap: 15px; column-gap: 25px;">
+            {% for cat in homepage_categories %}
+            <div class="col-auto" style="padding: 0;">
+                <a href="{{ cat[4] or '#' }}" class="category-link-premium">
+                    <div class="category-card-premium">
+                        <!-- Glassmorphism Background -->
+                        <div class="category-glass-bg"></div>
+                        
+                        <!-- Gradient Border -->
+                        <div class="category-border-gradient"></div>
+                        
+                        <!-- Shine Effect -->
+                        <div class="category-shine"></div>
+                        
+                        <!-- Content -->
+                        <div class="category-content-premium">
+                            <div class="category-icon-premium">
+                                <div class="icon-glow-ring"></div>
+                                <div class="icon-wrapper">
+                                    {% if cat[3] %}
+                                    <img src="{{ url_for('static', filename='images/' + cat[3]) }}" 
+                                         alt="{{ cat[1] }}" 
+                                         class="category-img-premium"
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                    <i class="{{ cat[2] }}" class="category-icon-fallback" style="display:none;"></i>
+                                    {% else %}
+                                    <i class="{{ cat[2] }} category-icon-fallback"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="icon-particles">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                            <div class="category-name-premium">{{ cat[1] }}</div>
+                            <div class="category-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Hover Glow -->
+                        <div class="category-hover-glow"></div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section - Premium -->
+<section class="features-section-premium py-5" style="background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); position: relative; overflow: hidden;">
+    <!-- Animated Background -->
+    <div class="features-bg-animated"></div>
+    
+    <!-- Decorative Elements -->
+    <div class="features-glow features-glow-1"></div>
+    <div class="features-glow features-glow-2"></div>
+    <div class="features-glow features-glow-3"></div>
+    
+    <div class="container" style="position: relative; z-index: 2;">
+        <div class="row g-4">
+            <!-- Feature 1: Giao hàng -->
+            <div class="col-md-4">
+                <div class="feature-card-premium h-100">
+                    <div class="feature-gradient-border"></div>
+                    <div class="feature-card-inner">
+                        <div class="feature-icon-wrapper-premium">
+                            <div class="feature-icon-glow"></div>
+                            <i class="fas fa-shipping-fast feature-icon-premium"></i>
+                        </div>
+                        <div class="feature-content-premium">
+                            <h5 class="feature-title-premium">Giao hàng nhanh</h5>
+                            <p class="feature-description-premium">Miễn phí giao hàng cho đơn từ 500k toàn quốc</p>
+                            <div class="feature-badge-premium">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Giao hàng 2-4h nội thành</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature 2: Bảo hành -->
+            <div class="col-md-4">
+                <div class="feature-card-premium h-100">
+                    <div class="feature-gradient-border"></div>
+                    <div class="feature-card-inner">
+                        <div class="feature-icon-wrapper-premium">
+                            <div class="feature-icon-glow"></div>
+                            <i class="fas fa-shield-alt feature-icon-premium"></i>
+                        </div>
+                        <div class="feature-content-premium">
+                            <h5 class="feature-title-premium">Bảo hành chính hãng</h5>
+                            <p class="feature-description-premium">Bảo hành 1-3 năm cho tất cả sản phẩm</p>
+                            <div class="feature-badge-premium">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Đổi mới trong 7 ngày</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature 3: Hỗ trợ -->
+            <div class="col-md-4">
+                <div class="feature-card-premium h-100">
+                    <div class="feature-gradient-border"></div>
+                    <div class="feature-card-inner">
+                        <div class="feature-icon-wrapper-premium">
+                            <div class="feature-icon-glow"></div>
+                            <i class="fas fa-headset feature-icon-premium"></i>
+                        </div>
+                        <div class="feature-content-premium">
+                            <h5 class="feature-title-premium">Hỗ trợ 24/7</h5>
+                            <p class="feature-description-premium">Đội ngũ tư vấn chuyên nghiệp luôn sẵn sàng</p>
+                            <div class="feature-badge-premium">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Hotline: 1900.5301</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* ==================== PREMIUM CATEGORIES SECTION ==================== */
+    
+    /* Section Container */
+    .categories-section-premium {
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+    
+    /* Animated Particles Background */
+    .categories-particles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+            radial-gradient(2px 2px at 20% 30%, rgba(255, 255, 255, 0.3), transparent),
+            radial-gradient(2px 2px at 60% 70%, rgba(255, 255, 255, 0.3), transparent),
+            radial-gradient(1px 1px at 50% 50%, rgba(255, 255, 255, 0.3), transparent),
+            radial-gradient(2px 2px at 80% 10%, rgba(255, 255, 255, 0.3), transparent);
+        background-size: 200% 200%;
+        background-position: 0% 0%;
+        animation: particlesMove 15s ease-in-out infinite;
+        opacity: 0.4;
+    }
+    
+    @keyframes particlesMove {
+        0%, 100% { background-position: 0% 0%; }
+        50% { background-position: 100% 100%; }
+    }
+    
+    /* Gradient Overlay */
+    .categories-gradient-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, 
+            rgba(26, 26, 46, 0.95) 0%, 
+            rgba(22, 33, 62, 0.9) 50%, 
+            rgba(15, 52, 96, 0.95) 100%);
+        z-index: 1;
+    }
+    
+    /* Glowing Orbs */
+    .categories-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.2;
+        animation: orbFloat 12s ease-in-out infinite;
+    }
+    
+    .categories-orb-1 {
+        width: 400px;
+        height: 400px;
+        background: linear-gradient(135deg, #FF6B00, #FF0080);
+        top: -150px;
+        left: -100px;
+        animation-delay: 0s;
+    }
+    
+    .categories-orb-2 {
+        width: 350px;
+        height: 350px;
+        background: linear-gradient(135deg, #00F5FF, #0080FF);
+        bottom: -100px;
+        right: -80px;
+        animation-delay: 4s;
+    }
+    
+    .categories-orb-3 {
+        width: 300px;
+        height: 300px;
+        background: linear-gradient(135deg, #7928CA, #FF0080);
+        top: 50%;
+        left: 50%;
+        animation-delay: 8s;
+    }
+    
+    @keyframes orbFloat {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33% { transform: translate(50px, -50px) scale(1.1); }
+        66% { transform: translate(-50px, 50px) scale(0.9); }
+    }
+    
+    /* ==================== PREMIUM HEADER ==================== */
+    
+    .section-header-premium {
+        position: relative;
+        z-index: 1;
+    }
+    
+    /* Premium Badge */
+    .premium-badge-top {
+        display: inline-block;
+        position: relative;
+        padding: 2px 12px;
+        margin-bottom: 3px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50px;
+        overflow: hidden;
+    }
+    
+    .badge-glow {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, 
+            transparent, 
+            rgba(255, 255, 255, 0.3), 
+            transparent);
+        animation: badgeGlowSlide 3s ease-in-out infinite;
+    }
+    
+    @keyframes badgeGlowSlide {
+        0% { left: -100%; }
+        100% { left: 200%; }
+    }
+    
+    .badge-text {
+        position: relative;
+        font-size: 7px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        background: linear-gradient(135deg, #FF6B00, #FF0080, #00F5FF);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    /* Premium Title */
+    .categories-title-premium {
+        font-size: 14px;
+        font-weight: 900;
+        margin-bottom: 3px;
+        line-height: 1.2;
+        color: #ffffff;
+    }
+    
+    .title-gradient {
+        background: linear-gradient(135deg, #FF6B00 0%, #FF0080 50%, #00F5FF 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        background-size: 200% auto;
+        animation: gradientShift 3s ease-in-out infinite;
+    }
+    
+    @keyframes gradientShift {
+        0%, 100% { background-position: 0% center; }
+        50% { background-position: 100% center; }
+    }
+    
+    /* Subtitle */
+    .categories-subtitle-premium {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 6px;
+        font-weight: 400;
+    }
+    
+    /* Animated Underline */
+    .title-underline {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 3px;
+        width: 100px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .underline-animated {
+        display: block;
+        height: 100%;
+        width: 50%;
+        background: linear-gradient(90deg, #FF6B00, #FF0080, #00F5FF);
+        border-radius: 10px;
+        animation: underlineSlide 2s ease-in-out infinite;
+    }
+    
+    @keyframes underlineSlide {
+        0%, 100% { transform: translateX(-100%); }
+        50% { transform: translateX(200%); }
+    }
+    
+    /* ==================== PREMIUM CATEGORY CARDS ==================== */
+    
+    .category-link-premium {
+        text-decoration: none;
+        display: block;
+        height: 100%;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .category-link-premium:hover {
+        z-index: 10;
+    }
+    
+    .category-card-premium {
+        position: relative;
+        width: 110px;
+        height: 100px;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transform-style: preserve-3d;
+        perspective: 1000px;
+    }
+    
+    /* Glassmorphism Background */
+    .category-glass-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        backdrop-filter: none;
+        border: none;
+        border-radius: 8px;
+        transition: all 0.5s ease;
+        z-index: 1;
+    }
+    
+    /* Animated Gradient Border */
+    .category-border-gradient {
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: transparent;
+        background-size: 300% 300%;
+        border-radius: 8px;
+        opacity: 0;
+        z-index: 0;
+        animation: none;
+        transition: opacity 0.5s ease;
+    }
+    
+    @keyframes gradientRotate {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Shine Effect */
+    .category-shine {
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: transparent;
+        transform: rotate(45deg);
+        transition: all 0.6s ease;
+        z-index: 5;
+        opacity: 0;
+    }
+    
+    /* Card Content */
+    .category-content-premium {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 8px;
+        z-index: 3;
+    }
+    
+    /* Icon Premium */
+    .category-icon-premium {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    /* Glowing Ring */
+    .icon-glow-ring {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #FF6B00, #FF0080);
+        opacity: 0;
+        filter: blur(8px);
+        transition: all 0.5s ease;
+        animation: ringPulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes ringPulse {
+        0%, 100% { transform: scale(0.9); opacity: 0; }
+        50% { transform: scale(1.1); opacity: 0.5; }
+    }
+    
+    /* Icon Wrapper */
+    .icon-wrapper {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .category-img-premium {
+        width: 32px;
+        height: 32px;
+        object-fit: cover;
+        border-radius: 50%;
+        transition: all 0.5s ease;
+        filter: drop-shadow(0 0 10px rgba(255, 107, 0, 0.3));
+    }
+    
+    .category-icon-fallback {
+        font-size: 24px;
+        background: linear-gradient(135deg, #FF6B00, #FF0080);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        transition: all 0.5s ease;
+    }
+    
+    /* Icon Particles */
+    .icon-particles {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+    }
+    
+    .icon-particles span {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: #FF6B00;
+        border-radius: 50%;
+        opacity: 0;
+        transition: all 0.6s ease;
+    }
+    
+    .icon-particles span:nth-child(1) {
+        top: 0;
+        left: 50%;
+    }
+    
+    .icon-particles span:nth-child(2) {
+        top: 50%;
+        right: 0;
+    }
+    
+    .icon-particles span:nth-child(3) {
+        bottom: 0;
+        left: 50%;
+    }
+    
+    /* Category Name */
+    .category-name-premium {
+        font-size: 9px;
+        font-weight: 700;
+        color: #ffffff;
+        text-align: center;
+        margin-bottom: 0;
+        transition: all 0.5s ease;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Arrow */
+    .category-arrow {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.5s ease;
+    }
+    
+    .category-arrow i {
+        font-size: 8px;
+        color: #FF6B00;
+    }
+    
+    /* Hover Glow */
+    .category-hover-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: transparent;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: all 0.6s ease;
+        z-index: 2;
+    }
+    
+    /* ==================== HOVER EFFECTS ==================== */
+    
+    .category-card-premium:hover {
+        transform: translateY(-8px) scale(1.02);
+        z-index: 10;
+    }
+    
+    .category-card-premium:hover .category-glass-bg {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+    }
+    
+    .category-card-premium:hover .category-border-gradient {
+        opacity: 0;
+    }
+    
+    .category-card-premium:hover .category-shine {
+        opacity: 0;
+        left: -50%;
+    }
+    
+    .category-card-premium:hover .icon-glow-ring {
+        opacity: 0.8;
+        transform: scale(1.2);
+    }
+    
+    .category-card-premium:hover .icon-wrapper {
+        transform: scale(1.15) rotate(5deg);
+        border-color: rgba(255, 107, 0, 0.5);
+        box-shadow: 0 0 30px rgba(255, 107, 0, 0.5);
+    }
+    
+    .category-card-premium:hover .category-img-premium,
+    .category-card-premium:hover .category-icon-fallback {
+        transform: scale(1.2) rotate(-5deg);
+        filter: drop-shadow(0 0 20px rgba(255, 107, 0, 0.8));
+    }
+    
+    .category-card-premium:hover .icon-particles span {
+        opacity: 1;
+    }
+    
+    .category-card-premium:hover .icon-particles span:nth-child(1) {
+        transform: translateY(-20px);
+    }
+    
+    .category-card-premium:hover .icon-particles span:nth-child(2) {
+        transform: translateX(20px);
+    }
+    
+    .category-card-premium:hover .icon-particles span:nth-child(3) {
+        transform: translateY(20px);
+    }
+    
+    .category-card-premium:hover .category-name-premium {
+        color: #FF6B00;
+        transform: scale(1.05);
+    }
+    
+    .category-card-premium:hover .category-arrow {
+        opacity: 1;
+        transform: translateY(0) translateX(5px);
+    }
+    
+    .category-card-premium:hover .category-hover-glow {
+        width: 0;
+        height: 0;
+    }
+    
+    /* ==================== RESPONSIVE ==================== */
+    
+    @media (max-width: 992px) {
+        .categories-title-premium {
+            font-size: 13px;
+        }
+        
+        .category-card-premium {
+            height: 85px;
+        }
+        
+        .category-icon-premium {
+            width: 30px;
+            height: 30px;
+        }
+        
+        .icon-wrapper {
+            width: 28px;
+            height: 28px;
+        }
+        
+        .category-img-premium {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .category-icon-fallback {
+            font-size: 14px;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .categories-title-premium {
+            font-size: 12px;
+        }
+        
+        .categories-subtitle-premium {
+            font-size: 9px;
+        }
+        
+        .category-card-premium {
+            height: 80px;
+        }
+        
+        .category-name-premium {
+            font-size: 9px;
+        }
+    }
+    
+    /* Premium Features Section */
+    .features-section-premium {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Animated Background */
+    .features-bg-animated {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 20% 50%, rgba(255, 107, 0, 0.04) 0%, transparent 50%),
+            radial-gradient(circle at 80% 50%, rgba(121, 40, 202, 0.04) 0%, transparent 50%),
+            radial-gradient(circle at 50% 100%, rgba(0, 223, 216, 0.03) 0%, transparent 50%);
+        animation: featuresBgFloat 20s ease-in-out infinite;
+    }
+    
+    @keyframes featuresBgFloat {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33% { transform: translate(30px, -30px) scale(1.05); }
+        66% { transform: translate(-30px, 30px) scale(0.95); }
+    }
+    
+    /* Decorative Glows */
+    .features-glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.15;
+        animation: featuresGlowPulse 8s ease-in-out infinite;
+    }
+    
+    .features-glow-1 {
+        width: 300px;
+        height: 300px;
+        background: linear-gradient(135deg, #FF6B00, #FF0080);
+        top: -100px;
+        left: -50px;
+        animation-delay: 0s;
+    }
+    
+    .features-glow-2 {
+        width: 250px;
+        height: 250px;
+        background: linear-gradient(135deg, #7928CA, #00DFD8);
+        top: 50%;
+        right: -80px;
+        animation-delay: 2s;
+    }
+    
+    .features-glow-3 {
+        width: 200px;
+        height: 200px;
+        background: linear-gradient(135deg, #FF0080, #7928CA);
+        bottom: -50px;
+        left: 50%;
+        animation-delay: 4s;
+    }
+    
+    @keyframes featuresGlowPulse {
+        0%, 100% { transform: scale(1) translateY(0); opacity: 0.15; }
+        50% { transform: scale(1.2) translateY(-20px); opacity: 0.25; }
+    }
+    
+    /* Premium Feature Card */
+    .feature-card-premium {
+        position: relative;
+        border-radius: 20px;
+        padding: 3px;
+        background: transparent;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        animation: featureCardFadeIn 0.6s ease-out backwards;
+    }
+    
+    .feature-card-premium:nth-child(1) { animation-delay: 0.1s; }
+    .feature-card-premium:nth-child(2) { animation-delay: 0.2s; }
+    .feature-card-premium:nth-child(3) { animation-delay: 0.3s; }
+    
+    @keyframes featureCardFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Animated Gradient Border */
+    .feature-gradient-border {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 20px;
+        padding: 2px;
+        background: linear-gradient(135deg, 
+            #FF6B00 0%, 
+            #FF0080 25%, 
+            #7928CA 50%, 
+            #00DFD8 75%, 
+            #FF6B00 100%);
+        background-size: 300% 300%;
+        animation: featureGradientRotate 6s ease infinite;
+        opacity: 0.4;
+        transition: opacity 0.4s ease;
+    }
+    
+    @keyframes featureGradientRotate {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    .feature-card-premium:hover .feature-gradient-border {
+        opacity: 0.7;
+        animation: featureGradientRotate 3s ease infinite;
+    }
+    
+    /* Card Inner with Glassmorphism */
+    .feature-card-inner {
+        position: relative;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 18px;
+        padding: 40px 28px;
+        height: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 
+            0 8px 32px rgba(0, 0, 0, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .feature-card-premium:hover .feature-card-inner {
+        transform: translateY(-10px);
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 
+            0 20px 60px rgba(0, 0, 0, 0.4),
+            0 0 40px rgba(255, 107, 0, 0.2),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    
+    /* Icon Wrapper */
+    .feature-icon-wrapper-premium {
+        position: relative;
+        width: 90px;
+        height: 90px;
+        margin: 0 auto 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    /* Icon Glow */
+    .feature-icon-glow {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #FF6B00, #FF0080);
+        border-radius: 50%;
+        filter: blur(25px);
+        opacity: 0.25;
+        animation: iconGlowPulse 3s ease-in-out infinite;
+    }
+    
+    @keyframes iconGlowPulse {
+        0%, 100% { transform: scale(0.8); opacity: 0.25; }
+        50% { transform: scale(1.2); opacity: 0.4; }
+    }
+    
+    .feature-card-premium:hover .feature-icon-glow {
+        animation: iconGlowPulse 1.5s ease-in-out infinite;
+        opacity: 0.5;
+    }
+    
+    /* Premium Icon */
+    .feature-icon-premium {
+        position: relative;
+        font-size: 42px;
+        background: linear-gradient(135deg, #FF8C3A 0%, #FF4D9F 50%, #9D4FDB 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        filter: drop-shadow(0 4px 8px rgba(255, 107, 0, 0.15));
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1;
+        animation: iconFloat 3s ease-in-out infinite;
+    }
+    
+    @keyframes iconFloat {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-8px) rotate(5deg); }
+    }
+    
+    /* Animation riêng cho icon xe giao hàng - chạy trên đường */
+    .feature-card-premium:nth-child(1) .feature-icon-premium {
+        animation: truckDriving 2s ease-in-out infinite;
+    }
+    
+    @keyframes truckDriving {
+        0% { transform: translateX(-5px) translateY(0) rotate(-2deg); }
+        25% { transform: translateX(0) translateY(-3px) rotate(0deg); }
+        50% { transform: translateX(5px) translateY(0) rotate(2deg); }
+        75% { transform: translateX(0) translateY(-3px) rotate(0deg); }
+        100% { transform: translateX(-5px) translateY(0) rotate(-2deg); }
+    }
+    
+    .feature-card-premium:hover .feature-icon-premium {
+        transform: scale(1.15) rotate(-5deg);
+        filter: drop-shadow(0 8px 16px rgba(255, 107, 0, 0.3));
+    }
+    
+    /* Khi hover card giao hàng - xe chạy nhanh hơn */
+    .feature-card-premium:nth-child(1):hover .feature-icon-premium {
+        animation: truckDrivingFast 0.8s ease-in-out infinite;
+        transform: scale(1.15);
+    }
+    
+    @keyframes truckDrivingFast {
+        0% { transform: translateX(-8px) translateY(0) rotate(-3deg) scale(1.15); }
+        20% { transform: translateX(-3px) translateY(-4px) rotate(-1deg) scale(1.15); }
+        40% { transform: translateX(3px) translateY(0) rotate(1deg) scale(1.15); }
+        60% { transform: translateX(8px) translateY(-4px) rotate(3deg) scale(1.15); }
+        80% { transform: translateX(3px) translateY(0) rotate(1deg) scale(1.15); }
+        100% { transform: translateX(-8px) translateY(0) rotate(-3deg) scale(1.15); }
+    }
+    
+    /* Content */
+    .feature-content-premium {
+        text-align: center;
+    }
+    
+    /* Title with Gradient */
+    .feature-title-premium {
+        font-size: 22px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #f5f5f5 0%, #d0d0d0 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 14px;
+        letter-spacing: 0.5px;
+        text-shadow: 0 2px 10px rgba(255, 255, 255, 0.05);
+        transition: all 0.3s ease;
+    }
+    
+    .feature-card-premium:hover .feature-title-premium {
+        background: linear-gradient(135deg, #FF8C3A 0%, #FF4D9F 50%, #f5f5f5 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        transform: scale(1.05);
+    }
+    
+    /* Description */
+    .feature-description-premium {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.65);
+        line-height: 1.7;
+        margin-bottom: 20px;
+        transition: color 0.3s ease;
+    }
+    
+    .feature-card-premium:hover .feature-description-premium {
+        color: rgba(255, 255, 255, 0.8);
+    }
+    
+    /* Premium Badge */
+    .feature-badge-premium {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 25px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .feature-badge-premium::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, 
+            transparent, 
+            rgba(255, 255, 255, 0.3), 
+            transparent);
+        transition: left 0.5s ease;
+    }
+    
+    .feature-card-premium:hover .feature-badge-premium {
+        background: linear-gradient(135deg, #FF8C3A, #FF4D9F);
+        border-color: transparent;
+        transform: scale(1.05);
+        box-shadow: 0 4px 15px rgba(255, 107, 0, 0.25);
+    }
+    
+    .feature-card-premium:hover .feature-badge-premium::before {
+        left: 100%;
+    }
+    
+    .feature-badge-premium i {
+        font-size: 12px;
+        animation: badgeIconPulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes badgeIconPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+    }
+    
+    /* Category Icon */
+    .category-icon {
+        width: 32px;
+        height: 32px;
+        margin: 0 auto 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 107, 0, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+    
+    .category-icon i {
+        font-size: 18px;
+        background: linear-gradient(135deg, #FF6B00, #FF0080);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .category-icon img {
+        max-width: 24px;
+        max-height: 24px;
+        object-fit: contain;
+        filter: brightness(0) invert(1);
+        opacity: 0.9;
+    }
+    
+    .category-card:hover .category-icon {
+        background: rgba(255, 107, 0, 0.2);
+        transform: scale(1.1) rotate(5deg);
+    }
+    
+    /* Category Name */
+    .category-name {
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.9);
+        margin-top: 2px;
+        line-height: 1.2;
+        transition: color 0.3s ease;
+    }
+    
+    .category-card:hover .category-name {
+        color: #FF6B00;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        /* Features Responsive */
+        .feature-card-inner {
+            padding: 32px 24px;
+        }
+        
+        .feature-icon-wrapper-premium {
+            width: 70px;
+            height: 70px;
+            margin-bottom: 24px;
+        }
+        
+        .feature-icon-premium {
+            font-size: 32px;
+        }
+        
+        .feature-title-premium {
+            font-size: 18px;
+        }
+        
+        .feature-description-premium {
+            font-size: 13px;
+        }
+        
+        .feature-badge-premium {
+            font-size: 12px;
+            padding: 8px 16px;
+        }
+        
+        .features-glow {
+            display: none;
+        }
+        
+        /* Categories Responsive */
+        .categories-section-title {
+            font-size: 16px;
+        }
+        
+        .section-subtitle {
+            font-size: 11px;
+        }
+        
+        .category-icon {
+            width: 28px;
+            height: 28px;
+        }
+        
+        .category-icon i {
+            font-size: 16px;
+        }
+        
+        .category-icon img {
+            max-width: 20px;
+            max-height: 20px;
+        }
+        
+        .category-name {
+            font-size: 10px;
+        }
+        
+        .category-card {
+            padding: 6px 3px;
+        }
+    }
+
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Filter Tags Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle filter tag clicks
+    document.querySelectorAll('.filter-tag').forEach(tag => {
+        tag.addEventListener('click', function() {
+            const section = this.closest('.product-carousel-section');
+            const filterValue = this.getAttribute('data-filter').toLowerCase();
+            const productCards = section.querySelectorAll('.gearvn-product-card');
+            
+            // Toggle active class
+            section.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Filter products by title
+            productCards.forEach(card => {
+                const productTitle = card.querySelector('.product-title').textContent.toLowerCase();
+                
+                if (filterValue === 'tất cả' || productTitle.includes(filterValue)) {
+                    card.closest('.col-xl-2').style.display = 'block';
+                } else {
+                    card.closest('.col-xl-2').style.display = 'none';
+                }
+            });
+        });
+    });
+});
+
+// Scroll Animation - Intersection Observer
+document.addEventListener('DOMContentLoaded', function() {
+    // Tạo observer với cấu hình chuyên nghiệp
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-in');
+            }
+        });
+    }, observerOptions);
+    
+    // Thêm class scroll-animate cho các elements
+    const animateElements = document.querySelectorAll('.product-carousel-section, .inline-banner-section, .category-card, .product-card, .main-banner-section');
+    animateElements.forEach(el => {
+        el.classList.add('scroll-animate');
+        observer.observe(el);
+    });
+});
+
+// Recently Viewed Products Management
+const RECENTLY_VIEWED_KEY = 'recently_viewed_products';
+const MAX_RECENT_PRODUCTS = 8;
+
+// Get recently viewed products from localStorage
+function getRecentlyViewed() {
+    const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
+    return stored ? JSON.parse(stored) : [];
+}
+
+// Save product to recently viewed
+function addToRecentlyViewed(productId, productName, productImage, productPrice) {
+    let recent = getRecentlyViewed();
+    
+    // Remove if already exists
+    recent = recent.filter(p => p.id !== productId);
+    
+    // Add to beginning
+    recent.unshift({
+        id: productId,
+        name: productName,
+        image: productImage,
+        price: productPrice,
+        timestamp: Date.now()
+    });
+    
+    // Keep only MAX_RECENT_PRODUCTS
+    recent = recent.slice(0, MAX_RECENT_PRODUCTS);
+    
+    localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(recent));
+}
+
+// Display recently viewed products
+function displayRecentlyViewed() {
+    const recent = getRecentlyViewed();
+    const container = document.getElementById('recently-viewed-products');
+    const section = document.getElementById('recently-viewed');
+    
+    // Recently viewed products loaded
+    
+    if (!recent || recent.length === 0) {
+        if (section) section.style.display = 'none';
+        return;
+    }
+    
+    if (section) section.style.display = 'block';
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    // Giới hạn chỉ hiển thị 6 sản phẩm (1 hàng)
+    const displayProducts = recent.slice(0, 6);
+    
+    displayProducts.forEach((product, index) => {
+        const productUrl = '/product/' + product.id;
+        const productImgSrc = '/static/images/' + product.image;
+        
+        const productCard = `
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="${productUrl}" class="text-decoration-none">
+                    <div class="gearvn-product-card" style="background: white; border-radius: 12px; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <div class="product-image-container" style="position: relative; padding-top: 75%; background: #f8f9fa;">
+                            <img src="${productImgSrc}" 
+                                 style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: 15px;"
+                                 alt="${escapeHtml(product.name)}"
+                                 onerror="this.src='https://via.placeholder.com/200x150/f8f9fa/6c757d?text=Product'">
+                            <div class="product-badges" style="position: absolute; top: 10px; left: 10px;">
+                                <span class="badge bg-info" style="font-size: 0.75rem; padding: 4px 8px;">
+                                    <i class="fas fa-eye"></i> Đã xem
+                                </span>
+                            </div>
+                        </div>
+                        <div class="product-info" style="padding: 15px;">
+                            <h5 class="product-name" style="font-size: 0.9rem; font-weight: 600; color: #2d3436; margin-bottom: 10px; height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${escapeHtml(product.name)}</h5>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="product-price">
+                                    <span class="current-price" style="color: #e74c3c; font-size: 1.1rem; font-weight: bold;">${formatPrice(product.price)}đ</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        `;
+        container.innerHTML += productCard;
+    });
+}
+
+// Escape HTML to prevent XSS
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Clear recently viewed
+function clearRecentlyViewed() {
+    if (confirm('Bạn có chắc muốn xóa tất cả sản phẩm đã xem?')) {
+        localStorage.removeItem(RECENTLY_VIEWED_KEY);
+        document.getElementById('recently-viewed').style.display = 'none';
+    }
+}
+
+// Format price
+function formatPrice(price) {
+    return new Intl.NumberFormat('vi-VN').format(price);
+}
+
+// Load recently viewed on page load
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(displayRecentlyViewed, 100);
+});
+
+// Also try to load after window fully loads
+window.addEventListener('load', function() {
+    displayRecentlyViewed();
+});
+
+// Promo Popup Functions
+function closePromoPopup() {
+    const popup = document.getElementById('promoPopup');
+    if (popup) {
+        popup.style.display = 'none';
+    }
+}
+
+// Show popup on page load - MỖI LẦN LOAD ĐỀU HIỆN
+document.addEventListener('DOMContentLoaded', function() {
+    const popup = document.getElementById('promoPopup');
+    if (popup) {
+        setTimeout(function() {
+            popup.style.display = 'flex';
+        }, 500);
+    }
+});
+</script>
+
+<style>
+    .promo-banner-large:hover {
+        transform: translateY(-5px);
+    }
+    
+    /* Premium Popup Styles */
+    .promo-popup-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+        animation: fadeIn 0.4s ease;
+    }
+    
+    .promo-popup-content {
+        position: relative;
+        width: 520px;
+        max-width: 90%;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        border-radius: 30px;
+        padding: 0;
+        box-shadow: 
+            0 30px 90px rgba(0, 0, 0, 0.5),
+            0 0 0 1px rgba(255, 255, 255, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        animation: popupScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        overflow: hidden;
+    }
+    
+    .promo-popup-content::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, #FF6B00, #FF0080, #7928CA, #00DFD8, #FF6B00);
+        background-size: 400% 400%;
+        border-radius: 30px;
+        z-index: -1;
+        animation: gradientRotate 8s ease infinite;
+        opacity: 0.8;
+    }
+    
+    .promo-flame-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 30% 20%, rgba(255, 107, 0, 0.15) 0%, transparent 50%),
+            radial-gradient(circle at 70% 80%, rgba(0, 223, 216, 0.15) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(121, 40, 202, 0.1) 0%, transparent 70%);
+        animation: flameFlicker 3s ease-in-out infinite;
+    }
+    
+    .promo-flame-icon {
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 100px;
+        animation: flameBounce 1.5s ease-in-out infinite;
+        filter: drop-shadow(0 0 30px rgba(255, 107, 0, 0.8));
+        z-index: 10;
+    }
+    
+    .promo-popup-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        font-size: 24px;
+        line-height: 1;
+        cursor: pointer;
+        z-index: 100;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .promo-popup-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.4);
+        transform: rotate(90deg) scale(1.1);
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+    }
+    
+    .promo-popup-inner {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        padding: 100px 40px 40px;
+        background: linear-gradient(180deg, 
+            rgba(255, 107, 0, 0.05) 0%, 
+            rgba(121, 40, 202, 0.05) 50%, 
+            rgba(0, 223, 216, 0.05) 100%);
+    }
+    
+    .promo-popup-inner img {
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .promo-title {
+        font-size: 56px;
+        font-weight: 900;
+        line-height: 1.1;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+        background: linear-gradient(135deg, 
+            #FF6B00 0%, 
+            #FF0080 25%, 
+            #7928CA 50%, 
+            #00DFD8 75%, 
+            #FF6B00 100%);
+        background-size: 300% 300%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: gradientFlow 6s ease infinite, titleFloat 3s ease-in-out infinite;
+        filter: drop-shadow(0 0 30px rgba(255, 107, 0, 0.5));
+        letter-spacing: 2px;
+    }
+    
+    .promo-subtitle {
+        font-size: 18px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 30px;
+        text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        line-height: 1.6;
+        letter-spacing: 0.5px;
+    }
+    
+    .promo-offers {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-bottom: 40px;
+    }
+    
+    .promo-offer-box {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+        border-radius: 20px;
+        padding: 20px 30px;
+        min-width: 200px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        transform: perspective(500px) rotateX(5deg);
+        transition: all 0.3s ease;
+    }
+    
+    .promo-offer-box:hover {
+        transform: perspective(500px) rotateX(0deg) translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+    
+    .promo-offer-label {
+        font-size: 14px;
+        color: #666;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 10px;
+        letter-spacing: 1px;
+    }
+    
+    .promo-offer-value {
+        font-size: 48px;
+        font-weight: 900;
+        background: linear-gradient(135deg, #FF6B00 0%, #FF0000 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+    }
+    
+    .promo-offer-value sup {
+        font-size: 24px;
+        vertical-align: super;
+    }
+    
+    .promo-shop-now {
+        position: relative;
+        background: linear-gradient(135deg, #FF6B00 0%, #FF0080 50%, #7928CA 100%);
+        color: #fff;
+        border: none;
+        padding: 18px 50px;
+        border-radius: 50px;
+        font-size: 18px;
+        font-weight: 800;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 
+            0 15px 40px rgba(255, 107, 0, 0.4),
+            0 0 0 1px rgba(255, 255, 255, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        letter-spacing: 3px;
+        overflow: hidden;
+    }
+    
+    .promo-shop-now::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.6s ease;
+    }
+    
+    .promo-shop-now:hover::before {
+        left: 100%;
+    }
+    
+    .promo-shop-now:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 
+            0 20px 60px rgba(255, 107, 0, 0.6),
+            0 0 0 1px rgba(255, 255, 255, 0.2),
+            inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        background: linear-gradient(135deg, #FF0080 0%, #7928CA 50%, #00DFD8 100%);
+    }
+    
+    .promo-shop-now:active {
+        transform: translateY(-2px) scale(1.02);
+    }
+    
+    @keyframes fadeIn {
+        from { 
+            opacity: 0;
+        }
+        to { 
+            opacity: 1;
+        }
+    }
+    
+    @keyframes popupScale {
+        0% {
+            transform: scale(0.5) translateY(50px);
+            opacity: 0;
+        }
+        60% {
+            transform: scale(1.03) translateY(-10px);
+        }
+        100% {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes gradientRotate {
+        0% {
+            background-position: 0% 50%;
+        }
+        50% {
+            background-position: 100% 50%;
+        }
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+    
+    @keyframes gradientFlow {
+        0% {
+            background-position: 0% 50%;
+        }
+        50% {
+            background-position: 100% 50%;
+        }
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+    
+    @keyframes titleFloat {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-5px);
+        }
+    }
+    
+    @keyframes flameBounce {
+        0%, 100% {
+            transform: translateX(-50%) translateY(0) scale(1) rotate(0deg);
+        }
+        25% {
+            transform: translateX(-50%) translateY(-10px) scale(1.1) rotate(-5deg);
+        }
+        75% {
+            transform: translateX(-50%) translateY(-5px) scale(1.05) rotate(5deg);
+        }
+    }
+    
+    @keyframes flameFlicker {
+        0%, 100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+        50% {
+            opacity: 0.85;
+            transform: scale(1.02);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .promo-popup-content {
+            width: 95%;
+            border-radius: 20px;
+        }
+        
+        .promo-popup-inner {
+            padding: 80px 25px 30px;
+        }
+        
+        .promo-title {
+            font-size: 42px;
+            letter-spacing: 1px;
+        }
+        
+        .promo-subtitle {
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+        
+        .promo-flame-icon {
+            font-size: 70px;
+        }
+        
+        .promo-popup-close {
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+        }
+        
+        .promo-shop-now {
+            padding: 15px 35px;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+    }
+</style>
+{% endblock %}

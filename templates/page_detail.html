@@ -1,0 +1,982 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page[2] }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section with Parallax Effect -->
+<div class="page-hero-section">
+    <div class="page-hero-overlay"></div>
+    <div class="container">
+        <div class="page-hero-content">
+            <nav aria-label="breadcrumb" class="breadcrumb-modern">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}"><i class="fas fa-home"></i> Trang chủ</a></li>
+                    <li class="breadcrumb-item active">{{ page[2] }}</li>
+                </ol>
+            </nav>
+            <h1 class="page-hero-title" data-aos="fade-up">{{ page[2] }}</h1>
+            {% if page[4] %}
+            <p class="page-hero-description" data-aos="fade-up" data-aos-delay="100">{{ page[4] }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="container page-container">
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="page-main-card" data-aos="fade-up">
+                <!-- Action Buttons -->
+                <div class="page-action-bar">
+                    <div class="page-meta">
+                        <span class="page-meta-item">
+                            <i class="fas fa-clock"></i>
+                            Cập nhật: {{ page[6][:10] if page[6] else page[5][:10] }}
+                        </span>
+                        <span class="page-meta-item">
+                            <i class="fas fa-eye"></i>
+                            <span class="view-counter">1,234 lượt xem</span>
+                        </span>
+                    </div>
+                    <div class="page-actions">
+                        <button class="page-btn page-btn-print" onclick="window.print()" title="In trang">
+                            <i class="fas fa-print"></i>
+                            <span>In</span>
+                        </button>
+                        <button class="page-btn page-btn-share" onclick="sharePage()" title="Chia sẻ">
+                            <i class="fas fa-share-alt"></i>
+                            <span>Chia sẻ</span>
+                        </button>
+                        <button class="page-btn page-btn-bookmark" onclick="bookmarkPage()" title="Lưu trang">
+                            <i class="far fa-bookmark"></i>
+                            <span>Lưu</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="page-content-wrapper">
+                    <div class="page-content">
+                        {{ page[3]|safe }}
+                    </div>
+                </div>
+
+                <!-- Share Section -->
+                <div class="page-share-section">
+                    <div class="share-label">Chia sẻ bài viết:</div>
+                    <div class="share-buttons">
+                        <a href="#" class="share-btn share-facebook" title="Chia sẻ lên Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="share-btn share-twitter" title="Chia sẻ lên Twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="share-btn share-linkedin" title="Chia sẻ lên LinkedIn">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="share-btn share-telegram" title="Chia sẻ qua Telegram">
+                            <i class="fab fa-telegram-plane"></i>
+                        </a>
+                        <button class="share-btn share-link" onclick="copyLink()" title="Sao chép liên kết">
+                            <i class="fas fa-link"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-3">
+            <div class="page-sidebar" data-aos="fade-up" data-aos-delay="100">
+                <!-- Quick Links -->
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-link"></i>
+                        Liên Kết Nhanh
+                    </h3>
+                    <div class="quick-links">
+                        <a href="/page/about" class="quick-link-item">
+                            <div class="quick-link-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <div class="quick-link-content">
+                                <strong>Giới Thiệu</strong>
+                                <small>Về chúng tôi</small>
+                            </div>
+                        </a>
+                        <a href="/page/warranty-policy" class="quick-link-item">
+                            <div class="quick-link-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="quick-link-content">
+                                <strong>Bảo Hành</strong>
+                                <small>Chính sách bảo hành</small>
+                            </div>
+                        </a>
+                        <a href="/page/return-policy" class="quick-link-item">
+                            <div class="quick-link-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <div class="quick-link-content">
+                                <strong>Đổi Trả</strong>
+                                <small>Chính sách đổi trả</small>
+                            </div>
+                        </a>
+                        <a href="/page/buying-guide" class="quick-link-item">
+                            <div class="quick-link-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="quick-link-content">
+                                <strong>Mua Hàng</strong>
+                                <small>Hướng dẫn mua hàng</small>
+                            </div>
+                        </a>
+                        <a href="/page/news" class="quick-link-item">
+                            <div class="quick-link-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                <i class="fas fa-newspaper"></i>
+                            </div>
+                            <div class="quick-link-content">
+                                <strong>Tin Tức</strong>
+                                <small>Tin công nghệ</small>
+                            </div>
+                        </a>
+                        <a href="/page/promotions" class="quick-link-item">
+                            <div class="quick-link-icon" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+                                <i class="fas fa-gift"></i>
+                            </div>
+                            <div class="quick-link-content">
+                                <strong>Khuyến Mãi</strong>
+                                <small>Ưu đãi hấp dẫn</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Contact Card -->
+                <div class="sidebar-card contact-card">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-phone-alt"></i>
+                        Cần Hỗ Trợ?
+                    </h3>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-headset"></i>
+                            <div>
+                                <strong>Hotline</strong>
+                                <a href="tel:19000000">1900.0000</a> <!-- Thay bằng hotline thật -->
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <strong>Email</strong>
+                                <a href="mailto:support@techshop.vn">support@techshop.vn</a>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <strong>Địa chỉ</strong>
+                                <span>Hà Nội, Việt Nam</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===========================
+   Hero Section
+   =========================== */
+.page-hero-section {
+    position: relative;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 80px 0 60px;
+    margin-bottom: 40px;
+    overflow: hidden;
+}
+
+.page-hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,138.7C960,139,1056,117,1152,106.7C1248,96,1344,96,1392,96L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+    background-size: cover;
+    opacity: 0.5;
+}
+
+.page-hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 0%, transparent 50%);
+}
+
+.page-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.breadcrumb-modern {
+    margin-bottom: 20px;
+}
+
+.breadcrumb-modern .breadcrumb {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    padding: 12px 20px;
+    border-radius: 50px;
+    display: inline-flex;
+    margin: 0;
+}
+
+.breadcrumb-modern .breadcrumb-item {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 14px;
+}
+
+.breadcrumb-modern .breadcrumb-item a {
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.breadcrumb-modern .breadcrumb-item a:hover {
+    opacity: 0.8;
+}
+
+.breadcrumb-modern .breadcrumb-item + .breadcrumb-item::before {
+    content: "›";
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.page-hero-title {
+    color: white;
+    font-size: 48px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    line-height: 1.2;
+}
+
+.page-hero-description {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 20px;
+    max-width: 800px;
+    line-height: 1.6;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* ===========================
+   Page Container
+   =========================== */
+.page-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+}
+
+/* ===========================
+   Main Card
+   =========================== */
+.page-main-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+/* Action Bar */
+.page-action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    background: linear-gradient(to right, #f8f9fa, #ffffff);
+    border-bottom: 1px solid #e9ecef;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.page-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.page-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.page-meta-item i {
+    color: #667eea;
+}
+
+.page-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.page-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 2px solid #e9ecef;
+    background: white;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #495057;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.page-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.page-btn-print:hover {
+    border-color: #667eea;
+    color: #667eea;
+    background: #f0f0ff;
+}
+
+.page-btn-share:hover {
+    border-color: #4facfe;
+    color: #4facfe;
+    background: #e6f7ff;
+}
+
+.page-btn-bookmark:hover {
+    border-color: #f5576c;
+    color: #f5576c;
+    background: #fff0f2;
+}
+
+/* Content Wrapper */
+.page-content-wrapper {
+    padding: 40px 50px;
+}
+
+.page-content {
+    font-size: 17px;
+    line-height: 1.9;
+    color: #2d3748;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.page-content h1 {
+    color: #1a202c;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-top: 2.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 3px solid #667eea;
+    position: relative;
+}
+
+.page-content h1::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+.page-content h2 {
+    color: #2d3748;
+    font-size: 2rem;
+    font-weight: 600;
+    margin-top: 2.5rem;
+    margin-bottom: 1.2rem;
+    padding-left: 20px;
+    border-left: 4px solid #667eea;
+    position: relative;
+}
+
+.page-content h3 {
+    color: #4a5568;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    position: relative;
+    padding-left: 15px;
+}
+
+.page-content h3::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: #667eea;
+    font-weight: bold;
+}
+
+.page-content p {
+    margin-bottom: 1.5rem;
+    color: #4a5568;
+    text-align: justify;
+}
+
+.page-content ul, .page-content ol {
+    margin-bottom: 2rem;
+    padding-left: 2.5rem;
+}
+
+.page-content li {
+    margin-bottom: 0.8rem;
+    color: #4a5568;
+    line-height: 1.8;
+    position: relative;
+}
+
+.page-content ul li::marker {
+    color: #667eea;
+    font-size: 1.2em;
+}
+
+.page-content ol li::marker {
+    color: #667eea;
+    font-weight: 600;
+}
+
+.page-content strong, .page-content b {
+    color: #1a202c;
+    font-weight: 600;
+}
+
+.page-content a {
+    color: #667eea;
+    text-decoration: none;
+    border-bottom: 1px solid #667eea;
+    transition: all 0.3s ease;
+    padding-bottom: 2px;
+}
+
+.page-content a:hover {
+    color: #764ba2;
+    border-bottom-color: #764ba2;
+    background: rgba(102, 126, 234, 0.05);
+}
+
+.page-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin: 2rem 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.page-content img:hover {
+    transform: scale(1.02);
+}
+
+.page-content blockquote {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-left: 5px solid #667eea;
+    padding: 20px 30px;
+    margin: 2rem 0;
+    border-radius: 0 12px 12px 0;
+    font-style: italic;
+    color: #495057;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.page-content table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 2rem 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.page-content table th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.page-content table td {
+    padding: 15px;
+    border-bottom: 1px solid #e9ecef;
+    background: white;
+}
+
+.page-content table tr:hover td {
+    background: #f8f9fa;
+}
+
+.page-content code {
+    background: #f1f3f5;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-family: 'Courier New', monospace;
+    color: #e83e8c;
+    font-size: 0.9em;
+}
+
+.page-content pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 20px;
+    border-radius: 12px;
+    overflow-x: auto;
+    margin: 2rem 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.page-content pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+}
+
+/* Share Section */
+.page-share-section {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px 50px;
+    background: linear-gradient(to right, #f8f9fa, #ffffff);
+    border-top: 1px solid #e9ecef;
+    flex-wrap: wrap;
+}
+
+.share-label {
+    font-weight: 600;
+    color: #495057;
+    font-size: 15px;
+}
+
+.share-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.share-btn {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.share-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.share-facebook {
+    background: linear-gradient(135deg, #1877f2 0%, #0d5dbf 100%);
+}
+
+.share-twitter {
+    background: linear-gradient(135deg, #1da1f2 0%, #0c85d0 100%);
+}
+
+.share-linkedin {
+    background: linear-gradient(135deg, #0077b5 0%, #005885 100%);
+}
+
+.share-telegram {
+    background: linear-gradient(135deg, #0088cc 0%, #006699 100%);
+}
+
+.share-link {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+}
+
+/* ===========================
+   Sidebar
+   =========================== */
+.page-sidebar {
+    position: sticky;
+    top: 20px;
+}
+
+.sidebar-card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    margin-bottom: 25px;
+}
+
+.sidebar-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a202c;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sidebar-title i {
+    color: #667eea;
+    font-size: 20px;
+}
+
+/* Quick Links */
+.quick-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.quick-link-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.quick-link-item:hover {
+    background: white;
+    border-color: #e9ecef;
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.quick-link-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    color: white;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.quick-link-content {
+    flex: 1;
+}
+
+.quick-link-content strong {
+    display: block;
+    color: #2d3748;
+    font-size: 15px;
+    margin-bottom: 3px;
+}
+
+.quick-link-content small {
+    display: block;
+    color: #6c757d;
+    font-size: 13px;
+}
+
+/* Contact Card */
+.contact-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.contact-card .sidebar-title {
+    color: white;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+    padding-bottom: 15px;
+}
+
+.contact-card .sidebar-title i {
+    color: white;
+}
+
+.contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.contact-item i {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.contact-item div {
+    flex: 1;
+}
+
+.contact-item strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 5px;
+    opacity: 0.9;
+}
+
+.contact-item a,
+.contact-item span {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.contact-item a:hover {
+    text-decoration: underline;
+}
+
+/* ===========================
+   Responsive Design
+   =========================== */
+@media (max-width: 991px) {
+    .page-hero-title {
+        font-size: 36px;
+    }
+
+    .page-hero-description {
+        font-size: 16px;
+    }
+
+    .page-content-wrapper {
+        padding: 30px 25px;
+    }
+
+    .page-share-section {
+        padding: 20px 25px;
+    }
+
+    .page-sidebar {
+        margin-top: 30px;
+        position: static;
+    }
+
+    .page-btn span {
+        display: none;
+    }
+
+    .page-btn {
+        padding: 8px 12px;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-hero-section {
+        padding: 60px 0 40px;
+    }
+
+    .page-hero-title {
+        font-size: 28px;
+    }
+
+    .page-hero-description {
+        font-size: 15px;
+    }
+
+    .page-content-wrapper {
+        padding: 20px 15px;
+    }
+
+    .page-content {
+        font-size: 16px;
+    }
+
+    .page-content h1 {
+        font-size: 1.8rem;
+    }
+
+    .page-content h2 {
+        font-size: 1.5rem;
+    }
+
+    .page-content h3 {
+        font-size: 1.25rem;
+    }
+
+    .page-share-section {
+        padding: 15px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .share-buttons {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .page-action-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 15px;
+    }
+
+    .page-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+/* ===========================
+   Print Styles
+   =========================== */
+@media print {
+    .page-hero-section,
+    .breadcrumb-modern,
+    .page-action-bar,
+    .page-share-section,
+    .page-sidebar {
+        display: none !important;
+    }
+
+    .page-main-card {
+        box-shadow: none;
+        border: none;
+    }
+
+    .page-content-wrapper {
+        padding: 0;
+    }
+
+    .page-content {
+        color: black;
+    }
+
+    .page-content a {
+        color: black;
+        border-bottom: none;
+    }
+}
+
+/* ===========================
+   Animation on Scroll
+   =========================== */
+[data-aos] {
+    opacity: 0;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+[data-aos].aos-animate {
+    opacity: 1;
+}
+
+[data-aos="fade-up"] {
+    transform: translateY(30px);
+}
+
+[data-aos="fade-up"].aos-animate {
+    transform: translateY(0);
+}
+</style>
+
+<script>
+// Share functionality
+function sharePage() {
+    if (navigator.share) {
+        navigator.share({
+            title: document.title,
+            url: window.location.href
+        }).catch(() => {});
+    } else {
+        alert('Tính năng chia sẻ không được hỗ trợ trên trình duyệt này');
+    }
+}
+
+// Bookmark functionality
+function bookmarkPage() {
+    const btn = event.currentTarget;
+    const icon = btn.querySelector('i');
+    
+    if (icon.classList.contains('far')) {
+        icon.classList.remove('far');
+        icon.classList.add('fas');
+        btn.style.borderColor = '#f5576c';
+        btn.style.color = '#f5576c';
+        btn.style.background = '#fff0f2';
+    } else {
+        icon.classList.remove('fas');
+        icon.classList.add('far');
+        btn.style.borderColor = '#e9ecef';
+        btn.style.color = '#495057';
+        btn.style.background = 'white';
+    }
+}
+
+// Copy link functionality
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+        const btn = event.currentTarget;
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i>';
+        btn.style.background = 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)';
+        
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.style.background = 'linear-gradient(135deg, #6c757d 0%, #495057 100%)';
+        }, 2000);
+    });
+}
+
+// Simple AOS-like animation
+document.addEventListener('DOMContentLoaded', function() {
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('aos-animate');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('[data-aos]').forEach(el => {
+        observer.observe(el);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,286 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý Section Trang chủ - Admin{% endblock %}
+
+{% block page_title %}Quản lý Section Trang chủ{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-layer-group"></i> Các Section Hiển thị</h5>
+                <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
+                    <i class="fas fa-plus"></i> Thêm Section Mới
+                </button>
+            </div>
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th width="5%">STT</th>
+                                <th width="20%">Tiêu đề Section</th>
+                                <th width="10%">Màu chữ</th>
+                                <th width="35%">Filter Tags</th>
+                                <th width="10%">Trạng thái</th>
+                                <th width="20%">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for section in sections %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td><strong>{{ section[2] }}</strong></td>
+                                <td>
+                                    <span class="badge" style="background-color: {{ section[3] }}; color: white;">
+                                        {{ section[3] }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {% set tags = section[4].split(',') if section[4] else [] %}
+                                        {% for tag in tags[:5] %}
+                                            <span class="badge bg-secondary me-1">{{ tag }}</span>
+                                        {% endfor %}
+                                        {% if tags|length > 5 %}
+                                            <span class="badge bg-info">+{{ tags|length - 5 }} khác</span>
+                                        {% endif %}
+                                    </small>
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('admin.section_settings_toggle', section_id=section[0]) }}" style="display: inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm {{ 'btn-success' if section[6] else 'btn-secondary' }}">
+                                            <i class="fas fa-{{ 'eye' if section[6] else 'eye-slash' }}"></i>
+                                            {{ 'Hiện' if section[6] else 'Ẩn' }}
+                                        </button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-primary btn-sm edit-section-btn" 
+                                            data-section-id="{{ section[0] }}"
+                                            data-section-title="{{ section[2] }}"
+                                            data-section-color="{{ section[3] }}"
+                                            data-filter-tags="{{ section[4] }}"
+                                            data-category-ids="{{ section[8] if section|length > 8 else '' }}"
+                                            data-bs-toggle="modal" data-bs-target="#editModal">
+                                        <i class="fas fa-edit"></i> Sửa
+                                    </button>
+                                    <form method="POST" action="{{ url_for('admin.section_settings_delete', section_id=section[0]) }}" 
+                                          style="display: inline;" onsubmit="return confirm('Xác nhận xóa section này?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-trash"></i> Xóa
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> Thêm Section Mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin.section_settings_add') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Section Key (định danh) <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="section_key" required 
+                               placeholder="vd: keyboard_section, mouse_section">
+                        <small class="text-muted">Chỉ dùng chữ thường, số và dấu gạch dưới. Không trùng lặp.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tiêu đề Section <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="section_title" required
+                               placeholder="vd: Bàn phím gaming cao cấp">
+                        <small class="text-muted">Tiêu đề hiển thị trên trang chủ</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Màu viền dưới tiêu đề</label>
+                        <div class="input-group">
+                            <input type="color" class="form-control form-control-color" name="section_color" id="add_color" value="#0984e3">
+                            <input type="text" class="form-control" id="add_color_text" value="#0984e3" readonly>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Category (Danh mục sản phẩm)</label>
+                        <select class="form-select" name="category_ids" multiple size="5">
+                            {% for cat in categories %}
+                            <option value="{{ cat[0] }}">{{ cat[1] }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Giữ Ctrl và click để chọn nhiều danh mục</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Filter Tags (Các thẻ lọc)</label>
+                        <textarea class="form-control" name="filter_tags" rows="3" 
+                                  placeholder="Tất cả,MSI,ASUS,ACER,Lenovo,HP"></textarea>
+                        <small class="text-muted">Nhập các tag cách nhau bởi dấu phẩy</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Thứ tự hiển thị</label>
+                        <input type="number" class="form-control" name="display_order" value="{{ sections|length + 1 }}" min="1">
+                        <small class="text-muted">Số càng nhỏ hiển thị càng trên</small>
+                    </div>
+
+                    <div class="alert alert-success mb-0">
+                        <i class="fas fa-check-circle"></i> 
+                        <strong>Tự động:</strong> Section sẽ tự động hiển thị trên trang chủ với 12 sản phẩm mới nhất. Không cần code thêm!
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Thêm Section
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit"></i> Chỉnh sửa Section</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="" id="editForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tiêu đề Section <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="section_title" id="edit_title" required>
+                        <small class="text-muted">Ví dụ: PC bán chạy, Laptop gaming bán chạy</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Màu viền dưới tiêu đề</label>
+                        <div class="input-group">
+                            <input type="color" class="form-control form-control-color" name="section_color" id="edit_color" value="#0984e3">
+                            <input type="text" class="form-control" id="color_text" value="#0984e3" readonly>
+                        </div>
+                        <small class="text-muted">Chọn màu cho viền dưới tiêu đề section</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Category (Danh mục sản phẩm)</label>
+                        <select class="form-select" name="category_ids" id="edit_categories" multiple size="5">
+                            {% for cat in categories %}
+                            <option value="{{ cat[0] }}">{{ cat[1] }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Giữ Ctrl và click để chọn nhiều danh mục</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Filter Tags (Các thẻ lọc)</label>
+                        <textarea class="form-control" name="filter_tags" id="edit_tags" rows="4" 
+                                  placeholder="Tất cả,MSI,ASUS,ACER,Lenovo"></textarea>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 
+                            Nhập các tag cách nhau bởi dấu phẩy. Ví dụ: Tất cả,MSI,ASUS,ACER,Lenovo,HP
+                        </small>
+                    </div>
+
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-lightbulb"></i> 
+                        <strong>Lưu ý:</strong> Các filter tags sẽ hiển thị dưới dạng nút lọc trên trang chủ
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Xử lý khi click nút Edit
+    document.querySelectorAll('.edit-section-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.dataset.sectionId;
+            const title = this.dataset.sectionTitle;
+            const color = this.dataset.sectionColor;
+            const tags = this.dataset.filterTags;
+            const categoryIds = this.dataset.categoryIds;
+            
+            // Set action URL
+            const baseUrl = "{{ url_for('admin.section_settings_edit', section_id=999) }}";
+            const actionUrl = baseUrl.replace('999', id);
+            document.getElementById('editForm').action = actionUrl;
+            
+            // Fill form
+            document.getElementById('edit_title').value = title;
+            document.getElementById('edit_color').value = color;
+            document.getElementById('color_text').value = color;
+            document.getElementById('edit_tags').value = tags || '';
+            
+            // Select categories
+            const catSelect = document.getElementById('edit_categories');
+            const catIds = categoryIds ? categoryIds.split(',') : [];
+            Array.from(catSelect.options).forEach(opt => {
+                opt.selected = catIds.includes(opt.value);
+            });
+            
+            console.log('Edit section ' + id);
+            console.log('Action URL: ' + actionUrl);
+            console.log('Form action: ' + document.getElementById('editForm').action);
+        });
+    });
+    
+    // Sync color picker với text input (Edit modal)
+    document.getElementById('edit_color')?.addEventListener('input', function(e) {
+        document.getElementById('color_text').value = e.target.value;
+    });
+
+    // Sync color picker với text input (Add modal)
+    document.getElementById('add_color')?.addEventListener('input', function(e) {
+        document.getElementById('add_color_text').value = e.target.value;
+    });
+});
+</script>
+
+<style>
+.form-control-color {
+    width: 60px;
+    height: 38px;
+}
+</style>
+{% endblock %}

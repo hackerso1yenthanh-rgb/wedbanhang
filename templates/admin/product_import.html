@@ -1,0 +1,178 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Import sản phẩm từ URL - Admin{% endblock %}
+
+{% block page_title %}Import sản phẩm từ URL{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <!-- Instructions -->
+        <div class="alert alert-info mb-4">
+            <h5><i class="fas fa-info-circle"></i> Hướng dẫn sử dụng</h5>
+            <ul class="mb-0">
+                <li>Copy URL (link) sản phẩm từ website khác (Shopee, Lazada, Tiki, Sendo...)</li>
+                <li>Hệ thống sẽ tự động lấy tên, giá, mô tả, hình ảnh của sản phẩm đó</li>
+                <li>Chọn danh mục phù hợp cho sản phẩm</li>
+                <li>Click "Preview" để xem trước, hoặc "Import ngay" để thêm vào cửa hàng</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-cloud-download-alt"></i> Import sản phẩm</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="importForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label">URL sản phẩm <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-link"></i></span>
+                            <input type="url" class="form-control" name="url" id="productUrl" 
+                                   placeholder="https://shopee.vn/product/..." required>
+                            <button type="button" class="btn btn-info" id="previewBtn">
+                                <i class="fas fa-eye"></i> Preview
+                            </button>
+                        </div>
+                        <small class="text-muted">Hỗ trợ: Shopee, Lazada, Tiki, Sendo và các website khác</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Chọn danh mục <span class="text-danger">*</span></label>
+                        <select class="form-select" name="category_id" required>
+                            <option value="">-- Chọn danh mục --</option>
+                            {% for category in categories %}
+                            <option value="{{ category[0] }}">{{ category[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Preview Section -->
+                    <div id="previewSection" class="d-none mb-4">
+                        <hr>
+                        <h5><i class="fas fa-eye"></i> Preview sản phẩm</h5>
+                        <div id="previewContent" class="border rounded p-3 bg-light">
+                            <div class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Đang tải...</span>
+                                </div>
+                                <p class="mt-2">Đang lấy thông tin sản phẩm...</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin.products') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-download"></i> Import ngay
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="card mt-4">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Mẹo sử dụng</h5>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li><strong>Shopee:</strong> Mở sản phẩm → Copy URL từ thanh địa chỉ</li>
+                    <li><strong>Lazada:</strong> Click vào sản phẩm → Copy link</li>
+                    <li><strong>Tiki:</strong> Vào trang chi tiết sản phẩm → Copy URL</li>
+                    <li><strong>Website khác:</strong> Bất kỳ URL nào có thông tin sản phẩm</li>
+                    <li><strong>Lưu ý:</strong> Sau khi import, bạn có thể chỉnh sửa thông tin và cập nhật tồn kho</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('previewBtn').addEventListener('click', async function() {
+    const url = document.getElementById('productUrl').value.trim();
+    
+    if (!url) {
+        alert('Vui lòng nhập URL sản phẩm!');
+        return;
+    }
+    
+    const previewSection = document.getElementById('previewSection');
+    const previewContent = document.getElementById('previewContent');
+    
+    // Show loading
+    previewSection.classList.remove('d-none');
+    previewContent.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Đang tải...</span>
+            </div>
+            <p class="mt-2">Đang lấy thông tin sản phẩm...</p>
+        </div>
+    `;
+    
+    try {
+        const response = await fetch('{{ url_for("admin.product_scrape_preview") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ url: url })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            previewContent.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i> ${data.error}
+                </div>
+            `;
+            return;
+        }
+        
+        // Show preview
+        let imagesHtml = '';
+        if (data.images && data.images.length > 0) {
+            imagesHtml = data.images.slice(0, 3).map(img => 
+                `<img src="${img}" class="img-thumbnail me-2" style="width: 100px; height: 100px; object-fit: cover;" onerror="this.src='https://via.placeholder.com/100'">`
+            ).join('');
+        }
+        
+        previewContent.innerHTML = `
+            <div class="row">
+                <div class="col-md-4">
+                    <h6>Hình ảnh:</h6>
+                    <div>${imagesHtml || '<p class="text-muted">Không tìm thấy ảnh</p>'}</div>
+                </div>
+                <div class="col-md-8">
+                    <h6>Tên sản phẩm:</h6>
+                    <p><strong>${data.name || 'N/A'}</strong></p>
+                    
+                    <h6>Giá:</h6>
+                    <p class="text-danger"><strong>${data.price ? data.price.toLocaleString('vi-VN') + '₫' : 'Chưa có giá'}</strong></p>
+                    
+                    <h6>Mô tả:</h6>
+                    <p class="text-muted">${data.description || 'Không có mô tả'}</p>
+                    
+                    <div class="alert alert-success mt-3">
+                        <i class="fas fa-check-circle"></i> Sẵn sàng import! Click "Import ngay" để thêm vào cửa hàng.
+                    </div>
+                </div>
+            </div>
+        `;
+        
+    } catch (error) {
+        previewContent.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i> Lỗi: ${error.message}
+            </div>
+        `;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý Popup Thông báo{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-bell"></i> Quản lý Popup Thông báo</h2>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.popup_notification_update') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label class="form-label">Tiêu đề chính *</label>
+                            <input type="text" class="form-control" name="title" 
+                                   value="{{ popup[1] if popup else 'Black Friday' }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả phụ</label>
+                            <textarea class="form-control" name="subtitle" rows="3">{{ popup[2] if popup else 'Giảm sâu đến 99% - Giá chỉ từ 9000đ' }}</textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Text nút</label>
+                                    <input type="text" class="form-control" name="button_text" 
+                                           value="{{ popup[4] if popup else 'SĂN NGAY' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Độ rộng (px)</label>
+                                    <input type="number" class="form-control" name="width" 
+                                           value="{{ popup[6] if popup else 600 }}" min="300" max="1200">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Hình ảnh popup</label>
+                            <input type="file" class="form-control" name="image" accept="image/*">
+                            <small class="text-muted">Định dạng: JPG, PNG, GIF. Tỷ lệ khuyến nghị: 600x400px</small>
+                            
+                            {% if popup and popup[3] %}
+                            <div class="mt-2">
+                                <img src="{{ url_for('static', filename='images/' + popup[3]) }}" 
+                                     style="max-width: 200px; border-radius: 8px;" class="img-thumbnail">
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" name="delete_image" value="1" id="deleteImage">
+                                    <label class="form-check-label text-danger" for="deleteImage">
+                                        Xóa hình ảnh này
+                                    </label>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="enabled" id="enabled" 
+                                       {% if not popup or popup[5] %}checked{% endif %}>
+                                <label class="form-check-label" for="enabled">
+                                    <strong>Kích hoạt popup</strong> (hiển thị mỗi lần load trang)
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Lưu cấu hình
+                        </button>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> Hướng dẫn</h6>
+                            <ul class="mb-0 small">
+                                <li>Popup sẽ hiện mỗi lần người dùng load trang chủ</li>
+                                <li>Tiêu đề và mô tả hỗ trợ HTML</li>
+                                <li>Không upload hình: sẽ dùng style Black Friday mặc định</li>
+                                <li>Có upload hình: sẽ hiển thị hình ảnh full</li>
+                                <li>Tắt kích hoạt để ẩn popup</li>
+                            </ul>
+                        </div>
+
+                        {% if popup %}
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Xem trước (demo)</h6>
+                                <div style="background: linear-gradient(135deg, #FF6B00, #FF0000); padding: 20px; border-radius: 15px; text-align: center; color: white;">
+                                    {% if popup[3] %}
+                                    <img src="{{ url_for('static', filename='images/' + popup[3]) }}" 
+                                         style="max-width: 100%; border-radius: 10px; margin-bottom: 10px;">
+                                    {% else %}
+                                    <div style="font-size: 40px; margin-bottom: 10px;">🔥</div>
+                                    {% endif %}
+                                    <h5 style="margin-bottom: 5px;">{{ popup[1] }}</h5>
+                                    {% if popup[2] %}
+                                    <p style="font-size: 12px; margin-bottom: 10px;">{{ popup[2] }}</p>
+                                    {% endif %}
+                                    <button class="btn btn-warning btn-sm">{{ popup[4] }}</button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Import Trang Từ URL{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-file-import"></i> Import Trang Từ URL
+        </h2>
+        <div>
+            <a href="{{ url_for('admin.pages_add') }}" class="btn btn-success me-2">
+                <i class="fas fa-plus"></i> Tạo Thủ Công
+            </a>
+            <a href="{{ url_for('admin.pages') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Quay Lại
+            </a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <i class="fas fa-cloud-download-alt"></i> Import Nội Dung Từ Website
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Hướng dẫn:</strong> Nhập URL của trang bạn muốn import nội dung. Hệ thống sẽ tự động trích xuất tiêu đề, mô tả và nội dung chính.
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-5">
+                                <i class="fas fa-link text-primary"></i> Paste URL Trang Web 
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input type="url" 
+                                   name="import_url" 
+                                   class="form-control form-control-lg shadow-sm" 
+                                   value="{{ import_url if import_url else '' }}"
+                                   placeholder="Paste URL vào đây... (vd: https://gearvn.com/pages/gioi-thieu-gearvn)" 
+                                   style="font-size: 1.1rem; padding: 15px;"
+                                   required
+                                   autofocus>
+                            <div class="form-text mt-2">
+                                <i class="fas fa-magic text-success"></i> 
+                                <strong>Tự động:</strong> Hệ thống sẽ tự động lấy tiêu đề, nội dung, tạo slug và lưu vào database
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm" style="padding: 15px;">
+                                <i class="fas fa-magic"></i> Import Tự Động
+                            </button>
+                        </div>
+                        
+                        <div class="alert alert-success mt-3 mb-0">
+                            <h6 class="alert-heading mb-2">
+                                <i class="fas fa-check-circle"></i> Tự động 100%
+                            </h6>
+                            <ul class="mb-0 small">
+                                <li>✓ Tự động tạo slug từ URL</li>
+                                <li>✓ Tự động lấy tiêu đề và mô tả</li>
+                                <li>✓ Tự động trích xuất nội dung chính</li>
+                                <li>✓ Tự động loại bỏ phần không cần thiết</li>
+                                <li>✓ Nếu slug trùng sẽ tự động thêm số phía sau</li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Preview section (if content exists) -->
+            {% if title %}
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-success text-white">
+                    <i class="fas fa-eye"></i> Preview Nội Dung Import
+                </div>
+                <div class="card-body">
+                    <h5>Tiêu đề: {{ title }}</h5>
+                    {% if meta_description %}
+                    <p class="text-muted"><strong>Mô tả:</strong> {{ meta_description }}</p>
+                    {% endif %}
+                    <hr>
+                    <div class="content-preview" style="max-height: 400px; overflow-y: auto;">
+                        {{ content[:500]|safe }}...
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Examples -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-info text-white">
+                    <i class="fas fa-lightbulb"></i> Các Trang Hay Import
+                </div>
+                <div class="card-body">
+                    <h6>Ví dụ URL có thể import:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <button class="btn btn-sm btn-outline-primary w-100 text-start" onclick="fillUrl('https://gearvn.com/pages/gioi-thieu-gearvn')">
+                                <i class="fas fa-info-circle"></i> https://gearvn.com/pages/gioi-thieu-gearvn
+                            </button>
+                        </li>
+                        <li class="mb-2">
+                            <button class="btn btn-sm btn-outline-primary w-100 text-start" onclick="fillUrl('https://gearvn.com/pages/chinh-sach-bao-hanh')">
+                                <i class="fas fa-shield-alt"></i> https://gearvn.com/pages/chinh-sach-bao-hanh
+                            </button>
+                        </li>
+                        <li class="mb-2">
+                            <button class="btn btn-sm btn-outline-primary w-100 text-start" onclick="fillUrl('https://cellphones.com.vn/chinh-sach-bao-hanh-san-pham')">
+                                <i class="fas fa-mobile-alt"></i> https://cellphones.com.vn/chinh-sach-bao-hanh-san-pham
+                            </button>
+                        </li>
+                        <li class="mb-2">
+                            <button class="btn btn-sm btn-outline-primary w-100 text-start" onclick="fillUrl('https://fptshop.com.vn/ho-tro/chinh-sach-bao-hanh')">
+                                <i class="fas fa-laptop"></i> https://fptshop.com.vn/ho-tro/chinh-sach-bao-hanh
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="alert alert-warning mt-3 mb-0">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <small>
+                            <strong>Lưu ý:</strong> 
+                            <ul class="mb-0 mt-2">
+                                <li>Chỉ import nội dung để tham khảo, cần chỉnh sửa lại cho phù hợp</li>
+                                <li>Tuân thủ bản quyền và chính sách sử dụng của website nguồn</li>
+                                <li>Một số website có thể chặn truy cập tự động</li>
+                                <li>Sau khi import, nên kiểm tra và chỉnh sửa lại nội dung</li>
+                            </ul>
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Info -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-secondary text-white">
+                    <i class="fas fa-cogs"></i> Cách Hoạt Động
+                </div>
+                <div class="card-body">
+                    <p><strong>Hệ thống sẽ tự động:</strong></p>
+                    <ol>
+                        <li>Truy cập URL được cung cấp</li>
+                        <li>Trích xuất tiêu đề từ thẻ <code>&lt;title&gt;</code></li>
+                        <li>Lấy mô tả từ <code>&lt;meta name="description"&gt;</code></li>
+                        <li>Tìm nội dung chính từ các thẻ: <code>&lt;article&gt;</code>, <code>&lt;main&gt;</code>, <code>.content</code>, etc.</li>
+                        <li>Loại bỏ các phần không cần thiết (script, style, nav, header, footer)</li>
+                        <li>Lưu vào database</li>
+                    </ol>
+                    <p class="mb-0"><strong>Sau đó bạn có thể:</strong> Chỉnh sửa, định dạng lại nội dung trong trang Edit</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function fillUrl(url) {
+    document.querySelector('input[name="import_url"]').value = url;
+    document.querySelector('input[name="import_url"]').focus();
+}
+</script>
+{% endblock %}

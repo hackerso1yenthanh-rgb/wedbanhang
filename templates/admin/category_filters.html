@@ -1,0 +1,220 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý Bộ lọc Danh mục{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-filter"></i> Quản lý Bộ lọc Danh mục</h2>
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#addFilterModal">
+            <i class="fas fa-plus"></i> Thêm bộ lọc mới
+        </button>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Filter by Category -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <select name="category" class="form-select" onchange="this.form.submit()">
+                        <option value="">Tất cả danh mục</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat[0] }}" {% if request.args.get('category') == cat[0]|string %}selected{% endif %}>
+                            {{ cat[1] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Filters Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Danh mục</th>
+                            <th>Loại lọc</th>
+                            <th>Tên nhóm</th>
+                            <th>Giá trị</th>
+                            <th>Thứ tự</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for filter in filters %}
+                        <tr>
+                            <td>{{ filter[0] }}</td>
+                            <td>
+                                <span class="badge bg-primary">{{ filter[8] }}</span>
+                            </td>
+                            <td>
+                                <code>{{ filter[2] }}</code>
+                            </td>
+                            <td>{{ filter[3] }}</td>
+                            <td><strong>{{ filter[4] }}</strong></td>
+                            <td>{{ filter[5] }}</td>
+                            <td>
+                                {% if filter[6] %}
+                                <span class="badge bg-success">Hiện</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Ẩn</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-warning" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#editFilterModal{{ filter[0] }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form method="POST" action="{{ url_for('admin.delete_category_filter', filter_id=filter[0]) }}" 
+                                      style="display: inline;" 
+                                      onsubmit="return confirm('Xóa bộ lọc này?')">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        <!-- Edit Filter Modal -->
+                        <div class="modal fade" id="editFilterModal{{ filter[0] }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="POST" action="{{ url_for('admin.edit_category_filter', filter_id=filter[0]) }}">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Sửa bộ lọc</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label class="form-label">Danh mục</label>
+                                                <select name="category_id" class="form-select" required>
+                                                    {% for cat in categories %}
+                                                    <option value="{{ cat[0] }}" {% if cat[0] == filter[1] %}selected{% endif %}>
+                                                        {{ cat[1] }}
+                                                    </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Loại lọc (filter_type)</label>
+                                                <input type="text" name="filter_type" class="form-control" 
+                                                       value="{{ filter[2] }}" required
+                                                       placeholder="vd: brand, price, cpu, gpu">
+                                                <small class="text-muted">Dùng để nhóm URL query params</small>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Tên nhóm hiển thị</label>
+                                                <input type="text" name="filter_name" class="form-control" 
+                                                       value="{{ filter[3] }}" required
+                                                       placeholder="vd: Thương hiệu, Giá bán">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Giá trị</label>
+                                                <input type="text" name="filter_value" class="form-control" 
+                                                       value="{{ filter[4] }}" required
+                                                       placeholder="vd: ASUS, Dưới 20 triệu">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Thứ tự hiển thị</label>
+                                                <input type="number" name="display_order" class="form-control" 
+                                                       value="{{ filter[5] }}" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input type="checkbox" name="is_active" class="form-check-input" 
+                                                           {% if filter[6] %}checked{% endif %}>
+                                                    <label class="form-check-label">Kích hoạt</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Filter Modal -->
+<div class="modal fade" id="addFilterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.add_category_filter') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm bộ lọc mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Danh mục *</label>
+                        <select name="category_id" class="form-select" required>
+                            <option value="">-- Chọn danh mục --</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat[0] }}">{{ cat[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Loại lọc (filter_type) *</label>
+                        <input type="text" name="filter_type" class="form-control" required
+                               placeholder="vd: brand, price, cpu, gpu, size">
+                        <small class="text-muted">Tên biến URL query. VD: brand → ?brand=ASUS</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tên nhóm hiển thị *</label>
+                        <input type="text" name="filter_name" class="form-control" required
+                               placeholder="vd: Thương hiệu, Giá bán, CPU">
+                        <small class="text-muted">Tiêu đề của nhóm bộ lọc</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Giá trị *</label>
+                        <input type="text" name="filter_value" class="form-control" required
+                               placeholder="vd: ASUS, Dưới 20 triệu, Intel Core i5">
+                        <small class="text-muted">Text hiển thị cho người dùng</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thứ tự hiển thị</label>
+                        <input type="number" name="display_order" class="form-control" value="0">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" name="is_active" class="form-check-input" checked>
+                            <label class="form-check-label">Kích hoạt</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Thêm mới</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

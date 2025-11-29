@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Sản phẩm - TechShop{% endblock %}
+
+{% block content %}
+<!-- Products Section -->
+<section class="product-carousel-section py-5">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="section-title fw-bold mb-0" style="color: #2d3436; border-bottom: 3px solid #e17055; display: inline-block; padding-bottom: 8px;">
+                    {% if selected_category_name %}
+                        {{ selected_category_name }}
+                    {% elif search %}
+                        Kết quả tìm kiếm
+                    {% else %}
+                        Tất cả sản phẩm
+                    {% endif %}
+                </h2>
+                {% if search %}
+                    <p class="text-muted mt-2 mb-0">Tìm kiếm cho: "{{ search }}"</p>
+                {% endif %}
+            </div>
+            
+            <div class="dropdown">
+                <button class="btn btn-outline-warning dropdown-toggle" type="button" 
+                        id="filterDropdown" data-bs-toggle="dropdown">
+                    <i class="fas fa-filter"></i> Lọc theo danh mục
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item {% if not selected_category %}active{% endif %}" 
+                           href="{{ url_for('products') }}">
+                        <i class="fas fa-th"></i> Tất cả
+                    </a></li>
+                    {% for category in categories %}
+                        <li><a class="dropdown-item {% if selected_category == category[0] %}active{% endif %}" 
+                               href="{{ url_for('products', category=category[0]) }}">
+                            <i class="fas fa-tag"></i> {{ category[1] }}
+                        </a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Active Filters Display -->
+        {% if active_filters %}
+        <div class="active-filters mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="text-muted fw-bold">
+                    <i class="fas fa-filter"></i> Đang lọc:
+                </span>
+                {% for filter_name, filter_value in active_filters.items() %}
+                <span class="badge bg-danger" style="font-size: 13px; padding: 8px 12px; border-radius: 20px;">
+                    {{ filter_name }}: {{ filter_value }}
+                    <i class="fas fa-times ms-1"></i>
+                </span>
+                {% endfor %}
+                <a href="{{ url_for('products', category=selected_category) }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-times"></i> Xóa tất cả bộ lọc
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Products Grid - Giống hệt trang chủ -->
+        {% if products %}
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                <a href="{{ url_for('product_detail', product_id=product[0]) }}" class="text-decoration-none">
+                    <div class="gearvn-product-card">
+                        <div class="product-image-container">
+                            <img src="{{ url_for('static', filename='images/' + (product[4] or 'placeholder.jpg')) }}" 
+                                 class="product-image" alt="{{ product[1] }}" loading="lazy"
+                                 style="background: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%); background-size: 200% 100%; animation: shimmer 1.5s infinite;"
+                                 onerror="this.src='https://via.placeholder.com/200x150/f8f9fa/6c757d?text={{ product[1][:10] }}'">
+                            <div class="product-badges">
+                                {% if product[6] > 0 %}
+                                    <span class="badge bg-success">Còn hàng</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Hết hàng</span>
+                                {% endif %}
+                                {% if product[8] %}
+                                    <span class="badge bg-info">{{ product[8] }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="product-info p-3">
+                            <h6 class="product-title mb-2">{{ product[1][:50] }}{% if product[1]|length > 50 %}...{% endif %}</h6>
+                            
+                            <!-- Product specs (nếu có mô tả) -->
+                            {% if product[2] %}
+                            <div class="product-specs mb-2">
+                                <div class="spec-row">
+                                    <small class="text-muted">{{ product[2][:60] }}{% if product[2]|length > 60 %}...{% endif %}</small>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="product-pricing">
+                                <div class="price-row">
+                                    <span class="original-price">{{ "{:,.0f}".format(product[3] * 1.2) }}₫</span>
+                                    <span class="current-price">{{ "{:,.0f}".format(product[3]) }}₫</span>
+                                </div>
+                                <div class="rating-row">
+                                    <div class="rating">
+                                        <span class="rating-score">{{ [4.5, 4.8, 5.0, 4.2, 4.6][loop.index % 5] }}</span>
+                                        <div class="stars">
+                                            {% for i in range(5) %}
+                                            <i class="fas fa-star text-warning"></i>
+                                            {% endfor %}
+                                        </div>
+                                        <span class="rating-count">({{ (loop.index * 17) % 300 + 25 }} đánh giá)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- No products found -->
+        <div class="text-center py-5">
+            <i class="fas fa-search fa-4x text-muted mb-4"></i>
+            <h3 class="text-muted">Không tìm thấy sản phẩm</h3>
+            {% if search %}
+                <p>Thử tìm kiếm với từ khóa khác hoặc <a href="{{ url_for('products') }}" class="btn btn-outline-primary btn-sm">Xem tất cả sản phẩm</a></p>
+            {% else %}
+                <p>Hiện tại chưa có sản phẩm nào trong danh mục này</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

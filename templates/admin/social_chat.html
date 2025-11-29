@@ -1,0 +1,380 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý Chat Hỗ trợ - Admin{% endblock %}
+
+{% block page_title %}Quản lý Chat Hỗ trợ{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-comments"></i> Quản lý Chat Hỗ trợ</h2>
+    <div>
+        <button class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#addChatModal">
+            <i class="fas fa-plus-circle"></i> Thêm nền tảng
+        </button>
+        <form method="POST" action="{{ url_for('admin.social_chat_delete_all') }}" style="display: inline;" 
+              onsubmit="return confirm('Bạn có chắc muốn xóa TẤT CẢ các nền tảng chat?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash-alt"></i> Xóa tất cả chat
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-comments fa-2x mb-2"></i>
+                <h6>Tổng nền tảng</h6>
+                <h3>{{ social_chats|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-check-circle fa-2x mb-2"></i>
+                <h6>Đang hiển thị</h6>
+                <h3>{{ social_chats|selectattr('5', 'equalto', 1)|list|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-eye-slash fa-2x mb-2"></i>
+                <h6>Đã ẩn</h6>
+                <h3>{{ social_chats|selectattr('5', 'equalto', 0)|list|length }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="fas fa-eye"></i> Xem trước</h5>
+    </div>
+    <div class="card-body">
+        <div class="position-relative" style="height: 300px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px;">
+            <div class="social-chat-preview">
+                {% for chat in social_chats %}
+                {% if chat[5] == 1 %}
+                <div class="social-chat-btn-preview" style="background-color: {{ chat[4] }};" title="{{ chat[1] }}">
+                    <i class="{{ chat[3] }}"></i>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            <div class="text-white text-center" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                <i class="fas fa-mobile-alt fa-3x mb-3"></i>
+                <h5>Xem trước các nút chat</h5>
+                <small>Nút sẽ hiển thị ở góc dưới bên phải màn hình</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chat List -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-list"></i> Danh sách nền tảng</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th width="50">Vị trí</th>
+                        <th>Nền tảng</th>
+                        <th>Icon</th>
+                        <th>Màu sắc</th>
+                        <th>Link</th>
+                        <th>Trạng thái</th>
+                        <th width="150">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="sortable-chat">
+                    {% for chat in social_chats %}
+                    <tr data-id="{{ chat[0] }}">
+                        <td>
+                            <i class="fas fa-grip-vertical text-muted" style="cursor: move;"></i>
+                            {{ chat[6] }}
+                        </td>
+                        <td><strong>{{ chat[1] }}</strong></td>
+                        <td>
+                            <i class="{{ chat[3] }}" style="font-size: 24px; color: {{ chat[4] }};"></i>
+                            <small class="text-muted d-block">{{ chat[3] }}</small>
+                        </td>
+                        <td>
+                            <div style="display: inline-block; width: 30px; height: 30px; background: {{ chat[4] }}; border-radius: 5px; border: 2px solid #ddd;"></div>
+                            <small class="d-block">{{ chat[4] }}</small>
+                        </td>
+                        <td>
+                            <a href="{{ chat[2] }}" target="_blank" class="text-decoration-none">
+                                <small>{{ chat[2][:50] }}{% if chat[2]|length > 50 %}...{% endif %}</small>
+                            </a>
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.social_chat_toggle', chat_id=chat[0]) }}" style="display: inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm {% if chat[5] %}btn-success{% else %}btn-secondary{% endif %}">
+                                    <i class="fas fa-{% if chat[5] %}eye{% else %}eye-slash{% endif %}"></i>
+                                    {% if chat[5] %}Hiện{% else %}Ẩn{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-warning edit-chat-btn" 
+                                        data-chat-id="{{ chat[0] }}"
+                                        data-platform="{{ chat[1] }}"
+                                        data-link="{{ chat[2] }}"
+                                        data-icon="{{ chat[3] }}"
+                                        data-color="{{ chat[4] }}"
+                                        title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form method="POST" action="{{ url_for('admin.social_chat_delete', chat_id=chat[0]) }}" 
+                                      style="display: inline;" onsubmit="return confirm('Xóa nền tảng này?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger" title="Xóa">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addChatModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.social_chat_add') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm nền tảng chat</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tên nền tảng <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="platform" required placeholder="VD: Messenger, Zalo...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Link <span class="text-danger">*</span></label>
+                        <input type="url" class="form-control" name="link" required 
+                               placeholder="https://m.me/yourpage">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Icon class <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="icon" required
+                               placeholder="fab fa-facebook-messenger">
+                        <small class="text-muted">Xem icon tại: <a href="https://fontawesome.com/icons" target="_blank">FontAwesome</a></small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Màu sắc <span class="text-danger">*</span></label>
+                        <input type="color" class="form-control form-control-color" name="color" value="#0084FF">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-plus-circle"></i> Thêm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Single Edit Modal (Reusable) -->
+<div class="modal fade" id="editChatModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="editChatForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Sửa Messenger</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tên nền tảng <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="edit-platform" name="platform" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Link <span class="text-danger">*</span></label>
+                        <input type="url" class="form-control" id="edit-link" name="link" required 
+                               placeholder="https://m.me/yourpage">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Icon class <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="edit-icon" name="icon" required
+                               placeholder="fab fa-facebook-messenger">
+                        <small class="text-muted">Xem icon tại: <a href="https://fontawesome.com/icons" target="_blank">FontAwesome</a></small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Màu sắc <span class="text-danger">*</span></label>
+                        <input type="color" class="form-control form-control-color" id="edit-color" name="color">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Lưu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.social-chat-preview {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.social-chat-btn-preview {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 26px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease;
+    pointer-events: none;
+}
+
+.social-chat-btn-preview:hover {
+    transform: translateY(-5px);
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.modal.show {
+    animation: none !important;
+}
+
+.modal-backdrop {
+    animation: none !important;
+}
+
+.modal {
+    pointer-events: auto !important;
+}
+
+.modal-dialog {
+    pointer-events: auto !important;
+}
+
+/* Prevent flickering */
+.modal, .modal-backdrop {
+    -webkit-backface-visibility: hidden;
+    -moz-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-transform: translate3d(0, 0, 0);
+    -moz-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const editModal = new bootstrap.Modal(document.getElementById('editChatModal'));
+    const editForm = document.getElementById('editChatForm');
+    
+    // Handle edit button clicks
+    document.querySelectorAll('.edit-chat-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const chatId = this.dataset.chatId;
+            const platform = this.dataset.platform;
+            const link = this.dataset.link;
+            const icon = this.dataset.icon;
+            const color = this.dataset.color;
+            
+            // Update form action
+            editForm.action = `/admin/social-chat/edit/${chatId}`;
+            
+            // Fill form fields
+            document.getElementById('edit-platform').value = platform;
+            document.getElementById('edit-link').value = link;
+            document.getElementById('edit-icon').value = icon;
+            document.getElementById('edit-color').value = color;
+            
+            // Update modal title
+            document.querySelector('#editChatModal .modal-title').textContent = `Sửa ${platform}`;
+            
+            // Show modal
+            editModal.show();
+        });
+    });
+    
+    // Close modal after successful submit
+    editForm.addEventListener('submit', function() {
+        setTimeout(() => editModal.hide(), 100);
+    });
+});
+
+// Drag and drop to reorder
+const el = document.getElementById('sortable-chat');
+if (el) {
+    const sortable = Sortable.create(el, {
+        animation: 150,
+        handle: '.fa-grip-vertical',
+        onEnd: function(evt) {
+            // Get new order
+            const order = [];
+            document.querySelectorAll('#sortable-chat tr').forEach((row, index) => {
+                order.push({
+                    id: row.dataset.id,
+                    position: index + 1
+                });
+            });
+            
+            // Send to server
+            fetch('{{ url_for("admin.social_chat_reorder") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ order: order })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    setTimeout(() => location.reload(), 300);
+                }
+            })
+            .catch(err => console.error('Error:', err));
+        }
+    });
+}
+</script>
+{% endblock %}

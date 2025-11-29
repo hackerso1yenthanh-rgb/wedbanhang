@@ -1,0 +1,144 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Quản Lý Trang Nội Dung{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-file-alt"></i> Quản Lý Trang Nội Dung</h2>
+        <div class="btn-group me-2">
+            <a href="{{ url_for('admin.pages_import') }}" class="btn btn-info">
+                <i class="fas fa-file-import"></i> Import URL
+            </a>
+            <a href="{{ url_for('admin.pages_import_bulk') }}" class="btn btn-success">
+                <i class="fas fa-file-upload"></i> Import JSON
+            </a>
+            <a href="{{ url_for('admin.pages_export') }}" class="btn btn-warning">
+                <i class="fas fa-file-download"></i> Export JSON
+            </a>
+        </div>
+        <a href="{{ url_for('admin.pages_add') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Thêm Mới
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="50">ID</th>
+                            <th>Slug</th>
+                            <th>Tiêu Đề</th>
+                            <th width="120">Thứ Tự</th>
+                            <th width="100">Trạng Thái</th>
+                            <th width="150">Cập Nhật</th>
+                            <th width="200" class="text-center">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if pages %}
+                            {% for page in pages %}
+                            <tr>
+                                <td><strong>{{ page[0] }}</strong></td>
+                                <td>
+                                    <code class="text-primary">{{ page[1] }}</code>
+                                </td>
+                                <td>
+                                    <strong>{{ page[2] }}</strong>
+                                    {% if page[3] %}
+                                    <br><small class="text-muted">{{ page[3][:80] }}...</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ page[5] }}</span>
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('admin.pages_toggle', page_id=page[0]) }}" style="display: inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-{{ 'success' if page[4] else 'secondary' }}">
+                                            <i class="fas fa-{{ 'eye' if page[4] else 'eye-slash' }}"></i>
+                                            {{ 'Hiện' if page[4] else 'Ẩn' }}
+                                        </button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ page[7][:10] if page[7] else page[6][:10] }}
+                                    </small>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group">
+                                        <a href="/page/{{ page[1] }}" target="_blank" class="btn btn-sm btn-info" title="Xem trang">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </a>
+                                        <a href="{{ url_for('admin.pages_edit', page_id=page[0]) }}" class="btn btn-sm btn-warning" title="Chỉnh sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete({{ page[0] }}, '{{ page[2] }}')" title="Xóa">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <i class="fas fa-inbox fa-3x mb-3"></i>
+                                    <p>Chưa có trang nào</p>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-header bg-info text-white">
+            <i class="fas fa-info-circle"></i> Hướng Dẫn
+        </div>
+        <div class="card-body">
+            <h6>Các trang có sẵn:</h6>
+            <ul>
+                <li><strong>about</strong> - Giới thiệu</li>
+                <li><strong>warranty-policy</strong> - Chính sách bảo hành</li>
+                <li><strong>return-policy</strong> - Chính sách đổi trả</li>
+                <li><strong>buying-guide</strong> - Hướng dẫn mua hàng</li>
+                <li><strong>news</strong> - Tin tức</li>
+                <li><strong>promotions</strong> - Khuyến mãi</li>
+            </ul>
+            <p class="mb-0"><strong>Slug:</strong> Đường dẫn URL của trang (vd: about → /page/about)</p>
+        </div>
+    </div>
+</div>
+
+<!-- Form xóa ẩn -->
+<form id="deleteForm" method="POST" style="display: none;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+
+<script>
+function confirmDelete(pageId, pageTitle) {
+    if (confirm('Bạn có chắc muốn xóa trang "' + pageTitle + '"?')) {
+        const form = document.getElementById('deleteForm');
+        form.action = '/admin/pages/' + pageId + '/delete';
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

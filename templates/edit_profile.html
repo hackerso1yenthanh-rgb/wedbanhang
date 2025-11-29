@@ -1,0 +1,444 @@
+{% extends "base.html" %}
+
+{% block title %}Chỉnh Sửa Hồ Sơ - TechShop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-user-edit text-primary"></i> Chỉnh sửa hồ sơ
+                </h2>
+                <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('edit_profile') }}">
+                        <!-- Avatar Section -->
+                        <div class="text-center mb-4">
+                            <div class="mb-3">
+                                {% if user[7] %}
+                                <img src="{{ user[7] }}" alt="Avatar" class="rounded-circle" style="width: 120px; height: 120px; object-fit: cover;">
+                                {% else %}
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto" 
+                                     style="width: 120px; height: 120px; font-size: 3rem; font-weight: bold;">
+                                    {{ user[1][0].upper() }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted small">
+                                <i class="fas fa-info-circle"></i> 
+                                Tính năng tải ảnh đại diện sẽ được cập nhật sau
+                            </p>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Basic Info -->
+                        <h5 class="mb-3">
+                            <i class="fas fa-id-card text-primary"></i> Thông tin cơ bản
+                        </h5>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Tên đăng nhập</label>
+                                <input type="text" class="form-control" value="{{ user[1] }}" disabled>
+                                <small class="text-muted">Không thể thay đổi tên đăng nhập</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Email</label>
+                                <input type="email" class="form-control" value="{{ user[2] }}" disabled>
+                                <small class="text-muted">Không thể thay đổi email</small>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Họ và tên</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="full_name" 
+                                       value="{{ user[6] if user[6] else '' }}"
+                                       placeholder="Nhập họ tên đầy đủ">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Số điện thoại</label>
+                                <input type="tel" 
+                                       class="form-control" 
+                                       name="phone" 
+                                       value="{{ user[7] if user[7] else '' }}"
+                                       placeholder="Nhập số điện thoại"
+                                       pattern="[0-9]{10,11}">
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Ngày sinh</label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       name="birthday" 
+                                       value="{{ user[9] if user[9] else '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Giới tính</label>
+                                <select class="form-select" name="gender">
+                                    <option value="">Chọn giới tính</option>
+                                    <option value="male" {% if user[10] == 'male' %}selected{% endif %}>Nam</option>
+                                    <option value="female" {% if user[10] == 'female' %}selected{% endif %}>Nữ</option>
+                                    <option value="other" {% if user[10] == 'other' %}selected{% endif %}>Khác</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Địa chỉ</label>
+                            <textarea class="form-control" 
+                                      name="address" 
+                                      rows="3" 
+                                      placeholder="Nhập địa chỉ chi tiết">{{ user[8] if user[8] else '' }}</textarea>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary px-4">
+                                <i class="fas fa-times"></i> Hủy
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-save"></i> Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Thông tin bổ sung -->
+            <div class="alert alert-info mt-4">
+                <h6>
+                    <i class="fas fa-shield-alt"></i> Bảo mật thông tin
+                </h6>
+                <p class="mb-0 small">
+                    Thông tin cá nhân của bạn được bảo mật tuyệt đối. 
+                    Chúng tôi chỉ sử dụng thông tin này để phục vụ cho việc giao hàng và liên hệ khi cần thiết.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Edit Profile Page - Professional Design */
+.container {
+    animation: fadeIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Page Header */
+h2 {
+    animation: slideInLeft 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+h2 i {
+    transition: all 0.3s ease;
+}
+
+h2:hover i {
+    transform: scale(1.2) rotate(10deg);
+}
+
+/* Back Button */
+.btn-outline-secondary {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-outline-secondary:hover {
+    transform: translateX(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* Card */
+.card {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: zoomIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.card:hover {
+    border-color: rgba(13,110,253,0.3);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+}
+
+/* Avatar Section */
+.text-center .rounded-circle,
+.text-center > div > div {
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    border: 5px solid #fff;
+}
+
+.text-center:hover .rounded-circle,
+.text-center:hover > div > div {
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 20px 50px rgba(13,110,253,0.4);
+}
+
+.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    animation: avatarGlow 3s ease-in-out infinite;
+}
+
+@keyframes avatarGlow {
+    0%, 100% { box-shadow: 0 10px 30px rgba(102,126,234,0.4); }
+    50% { box-shadow: 0 10px 40px rgba(102,126,234,0.7); }
+}
+
+/* Section Titles */
+h5 {
+    transition: all 0.3s ease;
+    position: relative;
+    display: inline-block;
+}
+
+h5::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #0d6efd, #00c6ff);
+    transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+h5:hover::after {
+    width: 100%;
+}
+
+h5 i {
+    transition: all 0.3s ease;
+}
+
+h5:hover i {
+    transform: scale(1.2) rotate(10deg);
+}
+
+/* Form Controls */
+.form-control, .form-select {
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+    padding: 0.875rem 1.25rem;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background: #fff;
+}
+
+.form-control:hover, .form-select:hover {
+    border-color: #cbd5e1;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15);
+    transform: translateY(-3px);
+}
+
+.form-control:disabled {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Form Labels */
+.form-label {
+    color: #344054;
+    margin-bottom: 0.625rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.mb-3:hover .form-label {
+    color: #0d6efd;
+    transform: translateX(3px);
+}
+
+/* Input Groups Animation */
+.row.mb-3 {
+    transition: all 0.3s ease;
+}
+
+.row.mb-3:hover {
+    transform: translateX(5px);
+}
+
+/* Textarea */
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 12px;
+    font-weight: 600;
+    padding: 0.75rem 2rem;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+}
+
+.btn:active {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0a58ca 0%, #084298 100%);
+}
+
+.btn-outline-secondary:hover {
+    background: #6c757d;
+    color: white;
+}
+
+/* Alert Box */
+.alert {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    animation: slideInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: all 0.3s ease;
+}
+
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.alert:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.alert h6 i {
+    transition: all 0.3s ease;
+}
+
+.alert:hover h6 i {
+    transform: scale(1.2) rotate(10deg);
+}
+
+/* HR Divider */
+hr {
+    border: none;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+    margin: 2rem 0;
+    position: relative;
+}
+
+hr::before {
+    content: '✦';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 0 15px;
+    color: #cbd5e1;
+    font-size: 1.2rem;
+}
+
+/* Small Text */
+small.text-muted {
+    transition: all 0.3s ease;
+}
+
+.col-md-6:hover small.text-muted {
+    color: #0d6efd !important;
+}
+
+/* Form Row Stagger Animation */
+.row.mb-3:nth-child(1) { animation: fadeInRight 0.6s ease 0.1s both; }
+.row.mb-3:nth-child(2) { animation: fadeInRight 0.6s ease 0.2s both; }
+.row.mb-3:nth-child(3) { animation: fadeInRight 0.6s ease 0.3s both; }
+.mb-4:last-of-type { animation: fadeInRight 0.6s ease 0.4s both; }
+
+@keyframes fadeInRight {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* Action Buttons Animation */
+.d-flex.justify-content-between {
+    animation: slideInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both;
+}
+
+/* Icon Animations */
+i {
+    display: inline-block;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .btn {
+        padding: 0.625rem 1.5rem;
+    }
+    
+    .card:hover {
+        transform: none;
+    }
+    
+    .form-control:hover, .form-select:hover {
+        transform: none;
+    }
+}
+</style>
+{% endblock %}

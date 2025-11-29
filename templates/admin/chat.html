@@ -1,0 +1,281 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý Chat - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-comments"></i> Quản lý Chat Hỗ Trợ</h2>
+        <button class="btn btn-danger" onclick="clearAllChats()">
+            <i class="fas fa-trash"></i> Xóa tất cả chat
+        </button>
+    </div>
+
+    <div class="row">
+        <!-- Danh sách khách hàng -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Khách hàng</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush" id="customer-list">
+                        <div class="text-center p-4 text-muted">
+                            <i class="fas fa-spinner fa-spin fa-2x"></i>
+                            <p class="mt-2">Đang tải...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Khung chat -->
+        <div class="col-md-8">
+            <div class="card shadow-sm" style="height: 600px; display: flex; flex-direction: column;">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0" id="chat-customer-name">
+                        <i class="fas fa-comment-dots"></i> Chọn khách hàng để xem chat
+                    </h5>
+                </div>
+                <div class="card-body" style="flex: 1; overflow-y: auto; background: #f8f9fa;" id="chat-messages">
+                    <div class="text-center text-muted mt-5">
+                        <i class="fas fa-comments fa-3x mb-3"></i>
+                        <p>Chọn khách hàng từ danh sách bên trái</p>
+                    </div>
+                </div>
+                <div class="card-footer bg-white" id="chat-input-area" style="display: none;">
+                    <form id="admin-reply-form" class="d-flex gap-2">
+                        <input type="hidden" id="reply-user-id">
+                        <input type="text" id="admin-message" class="form-control" placeholder="Nhập tin nhắn..." required>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Gửi
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.customer-item {
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+}
+.customer-item:hover {
+    background: #f8f9fa;
+}
+.customer-item.active {
+    background: #e3f2fd;
+    border-left-color: #2196F3;
+}
+.customer-item .unread-badge {
+    background: #dc3545;
+    color: white;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 10px;
+}
+.chat-message {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+}
+.chat-message.customer {
+    align-items: flex-start;
+}
+.chat-message.admin {
+    align-items: flex-end;
+}
+.chat-bubble {
+    max-width: 70%;
+    padding: 10px 15px;
+    border-radius: 18px;
+    word-wrap: break-word;
+}
+.chat-message.customer .chat-bubble {
+    background: white;
+    border: 1px solid #ddd;
+}
+.chat-message.admin .chat-bubble {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+.chat-time {
+    font-size: 11px;
+    color: #999;
+    margin-top: 4px;
+}
+</style>
+
+<script>
+let currentUserId = null;
+let chatRefreshInterval = null;
+
+// Load danh sách khách hàng
+let lastCustomerData = null;
+function loadCustomers() {
+    fetch('/admin/chat/customers')
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById('customer-list');
+            
+            // So sánh với dữ liệu cũ để tránh render không cần thiết
+            const newDataStr = JSON.stringify(data);
+            if (lastCustomerData === newDataStr) {
+                return;
+            }
+            lastCustomerData = newDataStr;
+            
+            if (data.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-4 text-muted">
+                        <i class="fas fa-inbox fa-2x"></i>
+                        <p class="mt-2">Chưa có tin nhắn nào</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = data.map(customer => `
+                <a href="#" class="list-group-item list-group-item-action customer-item" 
+                   onclick="selectCustomer(${customer.user_id}, '${customer.username || 'Khách'}'); return false;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-user-circle fa-2x text-primary me-2"></i>
+                            <strong>${customer.username || 'Khách #' + customer.user_id}</strong>
+                            <br>
+                            <small class="text-muted">${customer.last_message.substring(0, 30)}...</small>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted d-block">${formatTime(customer.last_time)}</small>
+                            ${customer.unread_count > 0 ? `<span class="unread-badge">${customer.unread_count}</span>` : ''}
+                        </div>
+                    </div>
+                </a>
+            `).join('');
+        })
+        .catch(err => console.error('Error loading customers:', err));
+}
+
+// Chọn khách hàng
+function selectCustomer(userId, username) {
+    currentUserId = userId;
+    document.getElementById('chat-customer-name').innerHTML = 
+        `<i class="fas fa-comment-dots"></i> Chat với: ${username}`;
+    document.getElementById('chat-input-area').style.display = 'block';
+    document.getElementById('reply-user-id').value = userId;
+    
+    // Highlight customer item
+    document.querySelectorAll('.customer-item').forEach(item => item.classList.remove('active'));
+    event.target.closest('.customer-item').classList.add('active');
+    
+    loadMessages(userId);
+    
+    // Auto refresh messages
+    if (chatRefreshInterval) clearInterval(chatRefreshInterval);
+    chatRefreshInterval = setInterval(() => loadMessages(userId), 3000);
+}
+
+// Load tin nhắn
+let lastMessageCount = 0;
+function loadMessages(userId) {
+    fetch(`/admin/chat/messages/${userId}`)
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById('chat-messages');
+            
+            // Chỉ cập nhật nếu số lượng tin nhắn thay đổi
+            if (data.length === lastMessageCount && lastMessageCount > 0) {
+                return;
+            }
+            lastMessageCount = data.length;
+            
+            if (data.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted mt-5">Chưa có tin nhắn</div>';
+                return;
+            }
+            
+            const currentScrollPos = container.scrollTop;
+            const isScrolledToBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 50;
+            
+            container.innerHTML = data.map(msg => `
+                <div class="chat-message ${msg.is_admin ? 'admin' : 'customer'}">
+                    <div class="chat-bubble">
+                        <strong>${msg.is_admin ? 'Admin' : (msg.username || 'Khách')}:</strong>
+                        <div>${escapeHtml(msg.message)}</div>
+                    </div>
+                    <div class="chat-time">${formatTime(msg.created_at)}</div>
+                </div>
+            `).join('');
+            
+            // Chỉ scroll xuống nếu đang ở cuối
+            if (isScrolledToBottom) {
+                container.scrollTop = container.scrollHeight;
+            } else {
+                container.scrollTop = currentScrollPos;
+            }
+        })
+        .catch(err => console.error('Error loading messages:', err));
+}
+
+// Gửi tin nhắn
+document.getElementById('admin-reply-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const userId = document.getElementById('reply-user-id').value;
+    const message = document.getElementById('admin-message').value.trim();
+    
+    if (!message) return;
+    
+    fetch('/api/chat/admin_send', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({user_id: userId, message: message})
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('admin-message').value = '';
+            loadMessages(userId);
+        }
+    })
+    .catch(err => console.error('Error sending message:', err));
+});
+
+// Xóa tất cả chat
+function clearAllChats() {
+    if (!confirm('Bạn có chắc muốn xóa TẤT CẢ tin nhắn chat?')) return;
+    
+    fetch('/admin/chat/clear', {method: 'POST'})
+        .then(res => res.json())
+        .then(data => {
+            alert('Đã xóa tất cả chat!');
+            location.reload();
+        })
+        .catch(err => console.error('Error:', err));
+}
+
+// Helper functions
+function formatTime(timestamp) {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diff = (now - date) / 1000; // seconds
+    
+    if (diff < 60) return 'Vừa xong';
+    if (diff < 3600) return Math.floor(diff / 60) + ' phút trước';
+    if (diff < 86400) return Math.floor(diff / 3600) + ' giờ trước';
+    return date.toLocaleDateString('vi-VN');
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Load initial data
+loadCustomers();
+setInterval(loadCustomers, 10000); // Refresh customer list every 10s
+</script>
+{% endblock %}

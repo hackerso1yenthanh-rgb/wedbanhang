@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Danh sách yêu thích - TechShop{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}"><i class="fas fa-home"></i> Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page"><i class="fas fa-heart"></i> Yêu thích</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">
+                <i class="fas fa-heart text-danger"></i> Danh sách yêu thích
+            </h1>
+            <p class="text-muted">Bạn có {{ wishlist_items|length }} sản phẩm trong danh sách yêu thích</p>
+        </div>
+    </div>
+
+    {% if wishlist_items %}
+    <div class="row g-4">
+        {% for product in wishlist_items %}
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="gearvn-product-card position-relative">
+                <!-- Remove from Wishlist Button -->
+                <button class="btn btn-sm btn-danger position-absolute" 
+                        style="top: 10px; right: 10px; z-index: 10; border-radius: 50%; width: 35px; height: 35px; padding: 0;"
+                        onclick="removeFromWishlist({{ product[0] }}, this.closest('.col-xl-2'))">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <a href="{{ url_for('product_detail', product_id=product[0]) }}" class="text-decoration-none">
+                    <div class="product-image-container">
+                        <img src="{{ url_for('static', filename='images/' + (product[4] or 'placeholder.jpg')) }}" 
+                             class="product-image" alt="{{ product[1] }}" loading="lazy"
+                             style="background: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%); background-size: 200% 100%; animation: shimmer 1.5s infinite;"
+                             onerror="this.src='https://via.placeholder.com/200x150/f8f9fa/6c757d?text=Product'">
+                        <div class="product-badges">
+                            {% if product[6] > 0 %}
+                                <span class="badge bg-success">Còn hàng</span>
+                            {% else %}
+                                <span class="badge bg-danger">Hết hàng</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="product-info p-3">
+                        <h6 class="product-title mb-2">{{ product[1][:60] }}{% if product[1]|length > 60 %}...{% endif %}</h6>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="product-price">
+                                <span class="current-price fw-bold text-danger">{{ "{:,.0f}".format(product[3]) }}₫</span>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                <i class="far fa-clock"></i> Thêm {{ product[10] }}
+                            </small>
+                        </div>
+                    </div>
+                </a>
+                
+                <div class="p-3 pt-0">
+                    <button class="btn btn-primary btn-sm w-100" onclick="addToCartFromWishlist({{ product[0] }})">
+                        <i class="fas fa-shopping-cart"></i> Thêm vào giỏ
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-heart-broken" style="font-size: 80px; color: #ddd;"></i>
+        <h3 class="mt-4 text-muted">Danh sách yêu thích trống</h3>
+        <p class="text-muted">Bạn chưa có sản phẩm yêu thích nào</p>
+        <a href="{{ url_for('products') }}" class="btn btn-primary mt-3">
+            <i class="fas fa-shopping-bag"></i> Khám phá sản phẩm
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function removeFromWishlist(productId, element) {
+    if (!confirm('Bạn có chắc muốn xóa sản phẩm này khỏi danh sách yêu thích?')) {
+        return;
+    }
+    
+    fetch(`/wishlist/remove/${productId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            element.style.animation = 'fadeOut 0.5s ease-out';
+            setTimeout(() => {
+                element.remove();
+                // Reload if no items left
+                if (document.querySelectorAll('.gearvn-product-card').length === 0) {
+                    location.reload();
+                }
+            }, 500);
+        }
+    });
+}
+
+function addToCartFromWishlist(productId) {
+    fetch('/cart/add', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `product_id=${productId}&quantity=1`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Đã thêm vào giỏ hàng!');
+        }
+    });
+}
+</script>
+
+<style>
+@keyframes fadeOut {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.8); }
+}
+</style>
+{% endblock %}

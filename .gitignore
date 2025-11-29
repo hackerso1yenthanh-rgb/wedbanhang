@@ -1,0 +1,61 @@
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+
+# Database
+*.db-journal
+shop_dev.db
+shop_test.db
+shop.db.backup
+*.sqlite
+*.sqlite3
+
+# Uploads
+static/images/uploads/
+static/images/temp/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cache
+.cache/
+*.cache
+
+# Backup files
+*.bak
+*.backup
+backups/
+
+# Temporary files
+*.tmp
+temp/
+tmp/
+
+# Flask instance
+instance/
+.webassets-cache

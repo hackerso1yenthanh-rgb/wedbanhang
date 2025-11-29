@@ -1,0 +1,148 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý đánh giá - Admin{% endblock %}
+
+{% block page_title %}Quản lý đánh giá{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-star"></i> Quản lý đánh giá</h2>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h6><i class="fas fa-star"></i> Tổng đánh giá</h6>
+                <h3>{{ reviews|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h6><i class="fas fa-clock"></i> Chờ duyệt</h6>
+                <h3>{{ pending_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h6><i class="fas fa-check-circle"></i> Đã duyệt</h6>
+                <h3>{{ approved_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h6><i class="fas fa-times-circle"></i> Từ chối</h6>
+                <h3>{{ reviews|selectattr('6', 'eq', 'rejected')|list|length }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Sản phẩm</th>
+                        <th>Người đánh giá</th>
+                        <th>Đánh giá</th>
+                        <th>Nội dung</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for review in reviews %}
+                    <tr>
+                        <td>{{ review[0] }}</td>
+                        <td>
+                            <a href="{{ url_for('product_detail', product_id=review[1]) }}" target="_blank" class="text-decoration-none">
+                                <strong>{{ review[2] }}</strong>
+                                <i class="fas fa-external-link-alt text-muted small"></i>
+                            </a>
+                        </td>
+                        <td>
+                            <i class="fas fa-user text-muted"></i> {{ review[3] }}
+                        </td>
+                        <td>
+                            <div class="text-warning">
+                                {% for i in range(review[4]) %}
+                                    <i class="fas fa-star"></i>
+                                {% endfor %}
+                                {% for i in range(5 - review[4]) %}
+                                    <i class="far fa-star"></i>
+                                {% endfor %}
+                                <strong class="text-dark ms-1">{{ review[4] }}/5</strong>
+                            </div>
+                        </td>
+                        <td style="max-width: 300px;">
+                            <small>{{ review[5][:100] if review[5] else 'Không có nhận xét' }}{{ '...' if review[5] and review[5]|length > 100 else '' }}</small>
+                        </td>
+                        <td>
+                            {% if review[6] == 'pending' %}
+                                <span class="badge bg-warning"><i class="fas fa-clock"></i> Chờ duyệt</span>
+                            {% elif review[6] == 'approved' %}
+                                <span class="badge bg-success"><i class="fas fa-check"></i> Đã duyệt</span>
+                            {% elif review[6] == 'rejected' %}
+                                <span class="badge bg-danger"><i class="fas fa-times"></i> Từ chối</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ review[7] }}</small></td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                {% if review[6] != 'approved' %}
+                                <form method="POST" action="{{ url_for('admin.review_approve', review_id=review[0]) }}" style="display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-success" title="Duyệt">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                
+                                {% if review[6] != 'rejected' %}
+                                <form method="POST" action="{{ url_for('admin.review_reject', review_id=review[0]) }}" style="display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-warning" title="Từ chối">
+                                        <i class="fas fa-ban"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                
+                                <form method="POST" action="{{ url_for('admin.review_delete', review_id=review[0]) }}" 
+                                      style="display: inline;" onsubmit="return confirm('Bạn có chắc muốn xóa đánh giá này?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger" title="Xóa">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center">Chưa có đánh giá nào</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-info mt-3">
+    <i class="fas fa-info-circle"></i> 
+    <strong>Lưu ý:</strong> 
+    Chỉ những đánh giá đã được <strong>duyệt</strong> mới hiển thị trên trang sản phẩm.
+    Bạn có thể xem trước đánh giá trên trang chi tiết sản phẩm bằng cách click vào tên sản phẩm.
+</div>
+{% endblock %}

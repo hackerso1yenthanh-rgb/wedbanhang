@@ -1,0 +1,187 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Import Hàng Loạt{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-file-upload"></i> Import Hàng Loạt (JSON)
+        </h2>
+        <div>
+            <a href="{{ url_for('admin.pages_import') }}" class="btn btn-info me-2">
+                <i class="fas fa-file-import"></i> Import Từ URL
+            </a>
+            <a href="{{ url_for('admin.pages') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Quay Lại
+            </a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <i class="fas fa-database"></i> Import Nhiều Trang Cùng Lúc
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Hướng dẫn:</strong> Nhập dữ liệu JSON theo định dạng mẫu bên dưới. Mỗi object trong array là một trang.
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Dữ Liệu JSON <span class="text-danger">*</span></label>
+                            <textarea name="json_data" class="form-control font-monospace" 
+                                      rows="15" 
+                                      placeholder='Nhập JSON data...'
+                                      required></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-upload"></i> Import Tất Cả
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Example JSON -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-code"></i> Định Dạng JSON Mẫu</span>
+                    <button class="btn btn-sm btn-light" onclick="copyExample()">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <pre class="mb-0 p-3 bg-dark text-light" style="max-height: 400px; overflow-y: auto;"><code id="exampleJson">[
+  {
+    "slug": "gioi-thieu",
+    "title": "Giới Thiệu Về Chúng Tôi",
+    "content": "<h2>Về TechShop</h2><p>Chúng tôi là...</p>",
+    "meta_description": "Thông tin về TechShop",
+    "is_active": 1,
+    "display_order": 1
+  },
+  {
+    "slug": "chinh-sach-bao-hanh",
+    "title": "Chính Sách Bảo Hành",
+    "content": "<h2>Bảo Hành</h2><ul><li>12 tháng</li></ul>",
+    "meta_description": "Chính sách bảo hành sản phẩm",
+    "is_active": 1,
+    "display_order": 2
+  },
+  {
+    "slug": "chinh-sach-doi-tra",
+    "title": "Chính Sách Đổi Trả",
+    "content": "<h2>Đổi Trả</h2><p>Đổi trả trong 7 ngày...</p>",
+    "meta_description": "Chính sách đổi trả",
+    "is_active": 1,
+    "display_order": 3
+  }
+]</code></pre>
+                </div>
+            </div>
+
+            <!-- Field Description -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-primary text-white">
+                    <i class="fas fa-question-circle"></i> Mô Tả Các Trường
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Trường</th>
+                                <th>Bắt Buộc</th>
+                                <th>Mô Tả</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>slug</code></td>
+                                <td><span class="badge bg-danger">Có</span></td>
+                                <td>URL của trang (vd: gioi-thieu). Chỉ dùng chữ thường, số, gạch ngang</td>
+                            </tr>
+                            <tr>
+                                <td><code>title</code></td>
+                                <td><span class="badge bg-danger">Có</span></td>
+                                <td>Tiêu đề trang</td>
+                            </tr>
+                            <tr>
+                                <td><code>content</code></td>
+                                <td><span class="badge bg-secondary">Không</span></td>
+                                <td>Nội dung HTML của trang</td>
+                            </tr>
+                            <tr>
+                                <td><code>meta_description</code></td>
+                                <td><span class="badge bg-secondary">Không</span></td>
+                                <td>Mô tả meta cho SEO</td>
+                            </tr>
+                            <tr>
+                                <td><code>is_active</code></td>
+                                <td><span class="badge bg-secondary">Không</span></td>
+                                <td>1 = Hiện, 0 = Ẩn. Mặc định: 1</td>
+                            </tr>
+                            <tr>
+                                <td><code>display_order</code></td>
+                                <td><span class="badge bg-secondary">Không</span></td>
+                                <td>Thứ tự hiển thị. Mặc định: 0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-warning">
+                    <i class="fas fa-exclamation-triangle"></i> Lưu Ý
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>JSON phải đúng cú pháp (dùng " không phải ')</li>
+                        <li>Slug không được trùng với trang đã có</li>
+                        <li>Nếu có lỗi ở dòng nào, dòng đó sẽ bị bỏ qua</li>
+                        <li>Có thể import tối đa 100 trang mỗi lần</li>
+                        <li>Nội dung HTML nên escape ký tự đặc biệt</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyExample() {
+    const text = document.getElementById('exampleJson').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Đã copy JSON mẫu!');
+    });
+}
+
+// Load example on page load
+window.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.querySelector('textarea[name="json_data"]');
+    if (textarea.value === '') {
+        textarea.value = document.getElementById('exampleJson').textContent;
+    }
+});
+</script>
+{% endblock %}

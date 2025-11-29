@@ -1,0 +1,547 @@
+{% extends "base.html" %}
+
+{% block title %}Hồ Sơ Của Tôi - TechShop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        {% if user[7] %}
+                        <img src="{{ user[7] }}" alt="Avatar" class="rounded-circle" style="width: 120px; height: 120px; object-fit: cover;">
+                        {% else %}
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto" 
+                             style="width: 120px; height: 120px; font-size: 3rem; font-weight: bold;">
+                            {{ user[1][0].upper() }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <h5 class="mb-1">{{ user[6] if user[6] else user[1] }}</h5>
+                    <p class="text-muted small mb-3">@{{ user[1] }}</p>
+                    <p class="text-muted small">
+                        <i class="fas fa-calendar-alt"></i> 
+                        Tham gia: {{ user[5][:10] if user[5] else 'N/A' }}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">Thống kê</h6>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">
+                            <i class="fas fa-shopping-bag text-primary"></i> Đơn hàng
+                        </span>
+                        <strong>{{ order_count }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">
+                            <i class="fas fa-heart text-danger"></i> Yêu thích
+                        </span>
+                        <strong>{{ wishlist_count }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">
+                            <i class="fas fa-wallet text-success"></i> Tổng chi
+                        </span>
+                        <strong class="text-success">{{ "{:,.0f}".format(total_spent) }}đ</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Menu -->
+            <div class="card shadow-sm mt-3">
+                <div class="list-group list-group-flush">
+                    <a href="#info" class="list-group-item list-group-item-action active">
+                        <i class="fas fa-user"></i> Thông tin cá nhân
+                    </a>
+                    <a href="{{ url_for('orders') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-shopping-bag"></i> Đơn hàng của tôi
+                    </a>
+                    <a href="{{ url_for('wishlist') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-heart"></i> Danh sách yêu thích
+                    </a>
+                    <a href="#security" class="list-group-item list-group-item-action" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                        <i class="fas fa-lock"></i> Đổi mật khẩu
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="list-group-item list-group-item-action text-danger">
+                        <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Thông tin cá nhân -->
+            <div class="card shadow-sm mb-4" id="info">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-circle text-primary"></i> Thông tin cá nhân
+                    </h5>
+                    <a href="{{ url_for('edit_profile') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-edit"></i> Chỉnh sửa
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small mb-1">Tên đăng nhập</label>
+                            <p class="fw-bold mb-0">{{ user[1] }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small mb-1">Email</label>
+                            <p class="fw-bold mb-0">
+                                <i class="fas fa-envelope text-primary"></i> {{ user[2] }}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small mb-1">Họ tên</label>
+                            <p class="fw-bold mb-0">{{ user[6] if user[6] else 'Chưa cập nhật' }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small mb-1">Số điện thoại</label>
+                            <p class="fw-bold mb-0">
+                                {% if user[7] %}
+                                <i class="fas fa-phone text-success"></i> {{ user[7] }}
+                                {% else %}
+                                Chưa cập nhật
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small mb-1">Ngày sinh</label>
+                            <p class="fw-bold mb-0">
+                                {% if user[9] %}
+                                <i class="fas fa-birthday-cake text-warning"></i> {{ user[9] }}
+                                {% else %}
+                                Chưa cập nhật
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small mb-1">Giới tính</label>
+                            <p class="fw-bold mb-0">
+                                {% if user[10] == 'male' %}
+                                <i class="fas fa-mars text-primary"></i> Nam
+                                {% elif user[10] == 'female' %}
+                                <i class="fas fa-venus text-danger"></i> Nữ
+                                {% else %}
+                                Chưa cập nhật
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="text-muted small mb-1">Địa chỉ</label>
+                            <p class="fw-bold mb-0">
+                                {% if user[8] %}
+                                <i class="fas fa-map-marker-alt text-danger"></i> {{ user[8] }}
+                                {% else %}
+                                Chưa cập nhật
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Account Status -->
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card shadow-sm h-100 border-start border-primary border-4">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-shopping-cart fa-2x text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h3 class="mb-0">{{ order_count }}</h3>
+                                    <p class="text-muted mb-0 small">Đơn hàng</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <div class="card shadow-sm h-100 border-start border-success border-4">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-wallet fa-2x text-success"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h3 class="mb-0">{{ "{:,.0f}".format(total_spent) }}đ</h3>
+                                    <p class="text-muted mb-0 small">Tổng chi tiêu</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <div class="card shadow-sm h-100 border-start border-danger border-4">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-heart fa-2x text-danger"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h3 class="mb-0">{{ wishlist_count }}</h3>
+                                    <p class="text-muted mb-0 small">Yêu thích</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Đổi mật khẩu -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-lock"></i> Đổi mật khẩu
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('change_password') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Mật khẩu hiện tại</label>
+                        <input type="password" class="form-control" name="current_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mật khẩu mới</label>
+                        <input type="password" class="form-control" name="new_password" required minlength="6">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Xác nhận mật khẩu mới</label>
+                        <input type="password" class="form-control" name="confirm_password" required minlength="6">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Profile Page - Professional & Modern Design */
+.container {
+    animation: fadeInUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Card Styles */
+.card {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    border-color: rgba(13,110,253,0.2);
+}
+
+/* Avatar */
+.rounded-circle {
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    border: 4px solid #fff;
+    position: relative;
+}
+
+.card-body:hover .rounded-circle {
+    transform: scale(1.08) rotate(5deg);
+    box-shadow: 0 15px 40px rgba(13,110,253,0.3);
+}
+
+/* Avatar placeholder */
+.rounded-circle.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    animation: avatarPulse 3s ease-in-out infinite;
+}
+
+@keyframes avatarPulse {
+    0%, 100% { box-shadow: 0 8px 25px rgba(102,126,234,0.3); }
+    50% { box-shadow: 0 8px 35px rgba(102,126,234,0.6); }
+}
+
+/* Stats Cards */
+.card.border-start {
+    position: relative;
+    overflow: hidden;
+}
+
+.card.border-start::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 0;
+    background: linear-gradient(to bottom, #0d6efd, #0a58ca);
+    transition: height 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card.border-start.border-primary::before {
+    background: linear-gradient(to bottom, #0d6efd, #0a58ca);
+}
+
+.card.border-start.border-success::before {
+    background: linear-gradient(to bottom, #198754, #146c43);
+}
+
+.card.border-start.border-danger::before {
+    background: linear-gradient(to bottom, #dc3545, #b02a37);
+}
+
+.card.border-start:hover::before {
+    height: 100%;
+}
+
+.card.border-start i {
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card.border-start:hover i {
+    transform: scale(1.2) rotate(10deg);
+}
+
+.card.border-start h3 {
+    transition: all 0.4s ease;
+}
+
+.card.border-start:hover h3 {
+    transform: scale(1.1);
+    color: #0d6efd;
+}
+
+/* List Group Items */
+.list-group-item {
+    border-left: 4px solid transparent;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.list-group-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background: linear-gradient(90deg, rgba(13,110,253,0.1), transparent);
+    transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.list-group-item:hover::before,
+.list-group-item.active::before {
+    width: 100%;
+}
+
+.list-group-item:hover {
+    border-left-color: #0d6efd;
+    background-color: #f8f9fa;
+    transform: translateX(5px);
+    padding-left: 20px;
+}
+
+.list-group-item.active {
+    border-left-color: #0d6efd;
+    background: linear-gradient(90deg, #e7f1ff, #ffffff);
+    color: #0d6efd;
+    font-weight: 600;
+}
+
+.list-group-item.text-danger:hover {
+    border-left-color: #dc3545;
+    color: #dc3545 !important;
+}
+
+.list-group-item i {
+    transition: all 0.3s ease;
+    width: 20px;
+    text-align: center;
+}
+
+.list-group-item:hover i {
+    transform: scale(1.2);
+}
+
+/* Info Cards */
+.card-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 2px solid #e9ecef;
+}
+
+.card-header:hover {
+    background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+}
+
+.card-header .btn {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card-header .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(13,110,253,0.3);
+}
+
+/* Info Labels */
+.col-md-6 {
+    transition: all 0.3s ease;
+}
+
+.col-md-6:hover label {
+    color: #0d6efd;
+    transform: translateX(3px);
+    display: inline-block;
+}
+
+.col-md-6 p {
+    transition: all 0.3s ease;
+}
+
+.col-md-6:hover p {
+    color: #0d6efd;
+    transform: translateX(5px);
+}
+
+.col-md-6 i {
+    transition: all 0.3s ease;
+}
+
+.col-md-6:hover i {
+    transform: scale(1.2) rotate(5deg);
+}
+
+/* Stats Section */
+.card-body .d-flex {
+    transition: all 0.3s ease;
+}
+
+.card-body:hover .d-flex {
+    transform: translateX(5px);
+}
+
+/* Modal */
+.modal-content {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    color: white;
+    border-radius: 16px 16px 0 0;
+}
+
+.modal-header .btn-close {
+    filter: invert(1);
+}
+
+.modal-body .form-control {
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.modal-body .form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+    transform: translateY(-2px);
+}
+
+.modal-footer .btn {
+    border-radius: 10px;
+    padding: 0.625rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-footer .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* Quick Stats Card */
+.card.shadow-sm.mt-3 .d-flex {
+    transition: all 0.3s ease;
+    padding: 5px;
+    border-radius: 8px;
+}
+
+.card.shadow-sm.mt-3 .d-flex:hover {
+    background: #f8f9fa;
+    transform: translateX(5px);
+}
+
+.card.shadow-sm.mt-3 i {
+    transition: all 0.3s ease;
+}
+
+.card.shadow-sm.mt-3 .d-flex:hover i {
+    transform: scale(1.2) rotate(10deg);
+}
+
+/* Responsive Animations */
+@media (max-width: 768px) {
+    .card:hover {
+        transform: translateY(-3px);
+    }
+    
+    .list-group-item:hover {
+        transform: translateX(3px);
+    }
+}
+
+/* Smooth Entrance */
+.col-lg-3 {
+    animation: slideInLeft 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.col-lg-9 {
+    animation: slideInRight 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* Staggered Card Animation */
+.col-md-4:nth-child(1) { animation: fadeInUp 0.6s ease 0.1s both; }
+.col-md-4:nth-child(2) { animation: fadeInUp 0.6s ease 0.2s both; }
+.col-md-4:nth-child(3) { animation: fadeInUp 0.6s ease 0.3s both; }
+</style>
+{% endblock %}

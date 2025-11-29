@@ -1,0 +1,281 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý sản phẩm - Admin{% endblock %}
+
+{% block page_title %}Quản lý sản phẩm{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-box"></i> Quản lý sản phẩm</h2>
+    <div>
+        <a href="{{ url_for('admin.categories') }}" class="btn btn-info me-2">
+            <i class="fas fa-list"></i> Quản lý danh mục
+        </a>
+        <div class="btn-group">
+            <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="fas fa-plus-circle"></i> Thêm sản phẩm
+            </button>
+            <ul class="dropdown-menu">
+                <li>
+                    <a class="dropdown-item" href="{{ url_for('admin.product_add') }}">
+                        <i class="fas fa-keyboard text-primary"></i> Thêm thủ công
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="{{ url_for('admin.product_import') }}">
+                        <i class="fas fa-cloud-download-alt text-warning"></i> Import từ URL
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter Section -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('admin.products') }}" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label"><i class="fas fa-search"></i> Tìm kiếm sản phẩm</label>
+                <input type="text" class="form-control" name="search" 
+                       placeholder="Tên sản phẩm, mô tả..." 
+                       value="{{ search or '' }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label"><i class="fas fa-list"></i> Danh mục</label>
+                <select class="form-select" name="category">
+                    <option value="">Tất cả danh mục</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat[0] }}" {% if category_filter == cat[0]|string %}selected{% endif %}>
+                        {{ cat[1] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label"><i class="fas fa-boxes"></i> Tình trạng kho</label>
+                <select class="form-select" name="stock">
+                    <option value="">Tất cả</option>
+                    <option value="in_stock" {% if stock_filter == 'in_stock' %}selected{% endif %}>Còn hàng (>5)</option>
+                    <option value="low_stock" {% if stock_filter == 'low_stock' %}selected{% endif %}>Sắp hết (1-5)</option>
+                    <option value="out_of_stock" {% if stock_filter == 'out_of_stock' %}selected{% endif %}>Hết hàng (0)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label"><i class="fas fa-sort"></i> Sắp xếp</label>
+                <select class="form-select" name="sort">
+                    <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Mới nhất</option>
+                    <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Tên A-Z</option>
+                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Giá thấp - cao</option>
+                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Giá cao - thấp</option>
+                    <option value="stock" {% if sort_by == 'stock' %}selected{% endif %}>Tồn kho</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-filter"></i>
+                </button>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <a href="{{ url_for('admin.products') }}" class="btn btn-secondary w-100">
+                    <i class="fas fa-redo"></i>
+                </a>
+            </div>
+        </form>
+        
+        {% if search or category_filter or stock_filter %}
+        <div class="mt-3">
+            <span class="badge bg-info">
+                <i class="fas fa-filter"></i> Đang lọc: 
+                {% if search %}Từ khóa: "{{ search }}"{% endif %}
+                {% if category_filter %}
+                    {% for cat in categories %}
+                        {% if cat[0]|string == category_filter %}
+                            | Danh mục: {{ cat[1] }}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+                {% if stock_filter %}
+                    | Kho: 
+                    {% if stock_filter == 'in_stock' %}Còn hàng
+                    {% elif stock_filter == 'low_stock' %}Sắp hết
+                    {% elif stock_filter == 'out_of_stock' %}Hết hàng
+                    {% endif %}
+                {% endif %}
+            </span>
+            <span class="ms-2 text-muted">{{ products|length }} kết quả</span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h6><i class="fas fa-box"></i> Tổng sản phẩm</h6>
+                <h3>{{ products|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h6><i class="fas fa-check-circle"></i> Còn hàng</h6>
+                <h3>{{ products|selectattr('6', 'gt', 0)|list|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h6><i class="fas fa-exclamation-triangle"></i> Sắp hết</h6>
+                <h3>{{ products|selectattr('6', 'le', 5)|selectattr('6', 'gt', 0)|list|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h6><i class="fas fa-times-circle"></i> Hết hàng</h6>
+                <h3>{{ products|selectattr('6', 'eq', 0)|list|length }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-info alert-dismissible fade show" role="alert">
+    <i class="fas fa-info-circle"></i> 
+    <strong>Mẹo:</strong> 
+    Click vào <strong>tên sản phẩm</strong> hoặc nút <i class="fas fa-eye"></i> để xem chi tiết sản phẩm trên website. 
+    Bạn có thể thêm <strong>nhiều ảnh</strong> khi tạo/sửa sản phẩm (chọn nhiều file cùng lúc).
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Hình ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Danh mục</th>
+                        <th>Giá</th>
+                        <th>Tồn kho</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product[0] }}</td>
+                        <td>
+                            <img src="{{ url_for('static', filename='images/' + product[4]) }}" 
+                                 alt="{{ product[1] }}" class="img-thumbnail" style="width: 60px; height: 60px; object-fit: cover;"
+                                 onerror="this.src='https://via.placeholder.com/60'">
+                        </td>
+                        <td>
+                            <a href="{{ url_for('product_detail', product_id=product[0]) }}" target="_blank" class="text-decoration-none">
+                                <strong>{{ product[1] }}</strong>
+                                <i class="fas fa-external-link-alt text-muted small"></i>
+                            </a>
+                            <br>
+                            <small class="text-muted">{{ product[2][:50] if product[2] else '' }}...</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ product[8] or 'N/A' }}</span>
+                        </td>
+                        <td><strong>{{ "{:,.0f}".format(product[3]) }}₫</strong></td>
+                        <td>
+                            {% if product[6] <= 0 %}
+                                <span class="badge bg-danger">Hết hàng</span>
+                            {% elif product[6] <= 5 %}
+                                <span class="badge bg-warning">{{ product[6] }} còn lại</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ product[6] }}</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ product[7] }}</small></td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('product_detail', product_id=product[0]) }}" 
+                                   class="btn btn-info" title="Xem chi tiết" target="_blank">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('admin.product_bundles', product_id=product[0]) }}" 
+                                   class="btn btn-success" title="Sản phẩm mua kèm">
+                                    <i class="fas fa-box-open"></i>
+                                </a>
+                                <a href="{{ url_for('admin.product_edit', product_id=product[0]) }}" 
+                                   class="btn btn-warning" title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('admin.product_delete', product_id=product[0]) }}" 
+                                      style="display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger" title="Xóa">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">
+                                {% if search or category_filter or stock_filter %}
+                                Không tìm thấy sản phẩm nào phù hợp
+                                {% else %}
+                                Chưa có sản phẩm nào
+                                {% endif %}
+                            </h5>
+                            {% if search or category_filter or stock_filter %}
+                            <a href="{{ url_for('admin.products') }}" class="btn btn-primary mt-2">
+                                <i class="fas fa-redo"></i> Xóa bộ lọc
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-submit form khi thay đổi bộ lọc
+document.addEventListener('DOMContentLoaded', function() {
+    const categorySelect = document.querySelector('select[name="category"]');
+    const stockSelect = document.querySelector('select[name="stock"]');
+    const sortSelect = document.querySelector('select[name="sort"]');
+    
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function() {
+            this.form.submit();
+        });
+    }
+    
+    if (stockSelect) {
+        stockSelect.addEventListener('change', function() {
+            this.form.submit();
+        });
+    }
+    
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function() {
+            this.form.submit();
+        });
+    }
+});
+</script>
+{% endblock %}

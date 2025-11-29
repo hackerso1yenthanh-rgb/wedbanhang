@@ -1,0 +1,367 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Sửa' if product else 'Thêm' }} sản phẩm - Admin{% endblock %}
+
+{% block page_title %}{{ 'Sửa' if product else 'Thêm' }} sản phẩm{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <!-- Tabs chọn phương thức thêm sản phẩm -->
+        {% if not product %}
+        <ul class="nav nav-tabs mb-3" id="addProductTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="manual-tab" data-bs-toggle="tab" data-bs-target="#manual" type="button">
+                    <i class="fas fa-keyboard text-primary"></i> Thêm thủ công
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="import-tab" data-bs-toggle="tab" data-bs-target="#import" type="button">
+                    <i class="fas fa-cloud-download-alt text-warning"></i> Import từ URL
+                </button>
+            </li>
+        </ul>
+        {% endif %}
+        
+        <div class="tab-content" id="addProductTabContent">
+            <!-- Tab 1: Thêm thủ công -->
+            <div class="tab-pane fade show active" id="manual" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-box"></i> {{ 'Sửa' if product else 'Thêm' }} sản phẩm</h4>
+                    </div>
+                    <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label">Tên sản phẩm <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" 
+                               value="{{ product[1] if product else '' }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả</label>
+                        <textarea class="form-control" name="description" rows="4">{{ product[2] if product else '' }}</textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Giá (VNĐ) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="price" 
+                                   value="{{ product[3] if product else '' }}" required min="0" step="1000">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Tồn kho</label>
+                            <input type="number" class="form-control" name="stock" 
+                                   value="{{ product[6] if product else '0' }}" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Danh mục <span class="text-danger">*</span></label>
+                        <select class="form-select" name="category_id" id="categorySelect" required>
+                            <option value="">-- Chọn danh mục --</option>
+                            {% for category in categories %}
+                            <option value="{{ category[0] }}" 
+                                    {% if product and product[5] == category[0] %}selected{% endif %}>
+                                {{ category[1] }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle text-info"></i> 
+                            <strong>Chọn danh mục để tự động hiện form thông số kỹ thuật phù hợp</strong>
+                            (VD: Laptop → CPU/RAM, Chuột → DPI/Kết nối)
+                        </div>
+                    </div>
+                    
+                    <!-- Thông số kỹ thuật động theo danh mục -->
+                    <div id="specsContainer" class="mb-3" style="display:none;">
+                        <div class="card bg-light">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-cog"></i> Thông số kỹ thuật</h5>
+                            </div>
+                            <div class="card-body" id="specsFields">
+                                <!-- Các trường sẽ được tạo động bằng JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Hình ảnh sản phẩm</label>
+                        {% if product and product[4] %}
+                        <div class="mb-2">
+                            <img src="{{ url_for('static', filename='images/' + product[4]) }}" 
+                                 alt="Current" class="img-thumbnail" style="max-width: 200px;">
+                            <p class="text-muted small mt-1">Ảnh hiện tại</p>
+                        </div>
+                        {% endif %}
+                        <input type="file" class="form-control mb-2" name="images" accept="image/*" multiple>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 
+                            Có thể chọn nhiều ảnh cùng lúc (giữ Ctrl hoặc Shift). 
+                            Chấp nhận: JPG, PNG, GIF, WEBP (Max 16MB/ảnh)
+                        </small>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin.products') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> {{ 'Cập nhật' if product else 'Thêm mới' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+            </div>
+            
+            <!-- Tab 2: Import từ URL -->
+            {% if not product %}
+            <div class="tab-pane fade" id="import" role="tabpanel">
+                <div class="card">
+                    <div class="card-header bg-warning">
+                        <h4><i class="fas fa-cloud-download-alt"></i> Import sản phẩm từ URL</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>Hướng dẫn:</strong> Paste link sản phẩm từ các trang Shopee, Lazada, Tiki, hoặc bất kỳ website nào. 
+                            Hệ thống sẽ tự động lấy tên, giá, ảnh và mô tả.
+                        </div>
+                        
+                        <form method="POST" action="{{ url_for('admin.product_import') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="mb-3">
+                                <label class="form-label">URL sản phẩm <span class="text-danger">*</span></label>
+                                <input type="url" class="form-control form-control-lg" name="url" 
+                                       placeholder="https://shopee.vn/product/..." required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Chọn danh mục <span class="text-danger">*</span></label>
+                                <select class="form-select" name="category_id" required>
+                                    <option value="">-- Chọn danh mục --</option>
+                                    {% for category in categories %}
+                                    <option value="{{ category[0] }}">{{ category[1] }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('manual-tab').click()">
+                                    <i class="fas fa-arrow-left"></i> Quay lại thêm thủ công
+                                </button>
+                                <button type="submit" class="btn btn-warning btn-lg">
+                                    <i class="fas fa-download"></i> Tải về và thêm sản phẩm
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('=== Product Form JS Started ===');
+    
+    const categorySelect = document.getElementById('categorySelect');
+    const specsContainer = document.getElementById('specsContainer');
+    const specsFields = document.getElementById('specsFields');
+    const descriptionTextarea = document.querySelector('textarea[name="description"]');
+    
+    console.log('Elements found:', {
+        categorySelect: !!categorySelect,
+        specsContainer: !!specsContainer,
+        specsFields: !!specsFields,
+        descriptionTextarea: !!descriptionTextarea
+    });
+    
+    if (!categorySelect || !specsContainer || !specsFields || !descriptionTextarea) {
+        console.error('Missing elements!');
+        return;
+    }
+    
+    // Lưu giá trị specs hiện tại
+    let currentSpecs = {};
+    let currentCategoryName = '';
+    
+    // Hàm load template
+    async function loadTemplate(categoryId) {
+        console.log('loadTemplate called with categoryId:', categoryId);
+        
+        if (!categoryId) {
+            specsContainer.style.display = 'none';
+            return;
+        }
+        
+        try {
+            // Gọi API lấy template
+            const url = `{{ url_for('admin.get_product_template', category_id=0) }}`.replace('/0', `/${categoryId}`);
+            console.log('Fetching URL:', url);
+            
+            const response = await fetch(url);
+            console.log('Response status:', response.status);
+            
+            const data = await response.json();
+            console.log('Template data:', data);
+            
+            if (data.has_template) {
+                currentCategoryName = data.category_name;
+                specsContainer.style.display = 'block';
+                specsFields.innerHTML = '';
+                
+                // Tạo form fields động
+                data.specs_fields.forEach(field => {
+                    const fieldDiv = document.createElement('div');
+                    fieldDiv.className = 'mb-3';
+                    
+                    const label = document.createElement('label');
+                    label.className = 'form-label fw-bold';
+                    label.innerHTML = `<i class="fas fa-cog text-primary"></i> ${field.label}`;
+                    fieldDiv.appendChild(label);
+                    
+                    let input;
+                    if (field.type === 'select') {
+                        input = document.createElement('select');
+                        input.className = 'form-select';
+                        input.name = `spec_${field.name}`;
+                        
+                        // Thêm option mặc định
+                        const defaultOption = document.createElement('option');
+                        defaultOption.value = '';
+                        defaultOption.textContent = '-- Chọn --';
+                        input.appendChild(defaultOption);
+                        
+                        // Thêm các options
+                        field.options.forEach(opt => {
+                            const option = document.createElement('option');
+                            option.value = opt;
+                            option.textContent = opt;
+                            input.appendChild(option);
+                        });
+                    } else {
+                        input = document.createElement('input');
+                        input.type = 'text';
+                        input.className = 'form-control';
+                        input.name = `spec_${field.name}`;
+                        input.placeholder = field.placeholder || '';
+                    }
+                    
+                    // Khôi phục giá trị cũ nếu có
+                    if (currentSpecs[field.name]) {
+                        input.value = currentSpecs[field.name];
+                    }
+                    
+                    fieldDiv.appendChild(input);
+                    specsFields.appendChild(fieldDiv);
+                    
+                    // Lưu giá trị khi thay đổi
+                    input.addEventListener('input', function() {
+                        currentSpecs[field.name] = this.value;
+                        updateDescription();
+                    });
+                    
+                    input.addEventListener('change', function() {
+                        currentSpecs[field.name] = this.value;
+                        updateDescription();
+                    });
+                });
+                
+                // Thêm nút tạo mô tả
+                const btnDiv = document.createElement('div');
+                btnDiv.className = 'text-end';
+                const generateBtn = document.createElement('button');
+                generateBtn.type = 'button';
+                generateBtn.className = 'btn btn-success btn-sm';
+                generateBtn.innerHTML = '<i class="fas fa-magic"></i> Tạo mô tả tự động';
+                generateBtn.onclick = updateDescription;
+                btnDiv.appendChild(generateBtn);
+                specsFields.appendChild(btnDiv);
+                
+            } else {
+                specsContainer.style.display = 'none';
+            }
+        } catch (error) {
+            console.error('Lỗi khi tải template:', error);
+            alert('Lỗi khi tải template: ' + error.message);
+            specsContainer.style.display = 'none';
+        }
+    }
+    
+    // Hàm cập nhật mô tả tự động
+    function updateDescription() {
+        const specs = {};
+        let hasData = false;
+        
+        document.querySelectorAll('#specsFields input, #specsFields select').forEach(el => {
+            const fieldName = el.name.replace('spec_', '');
+            if (el.value && el.value !== '-- Chọn --') {
+                specs[fieldName] = el.value;
+                hasData = true;
+            }
+        });
+        
+        if (!hasData) {
+            return;
+        }
+        
+        // Tạo HTML mô tả
+        let html = `<h4>Thông tin chi tiết ${currentCategoryName}</h4>\n<ul>\n`;
+        
+        for (const [key, value] of Object.entries(specs)) {
+            if (value) {
+                // Lấy label từ form
+                const inputEl = document.querySelector(`[name="spec_${key}"]`);
+                const labelEl = inputEl?.previousElementSibling;
+                let label = key;
+                
+                if (labelEl) {
+                    // Lấy text và bỏ icon
+                    label = labelEl.textContent.trim();
+                }
+                
+                html += `    <li><strong>${label}:</strong> ${value}</li>\n`;
+            }
+        }
+        
+        html += '</ul>';
+        
+        // Cập nhật textarea
+        descriptionTextarea.value = html;
+        
+        // Hiệu ứng
+        descriptionTextarea.classList.add('border-success');
+        setTimeout(() => {
+            descriptionTextarea.classList.remove('border-success');
+        }, 1000);
+    }
+    
+    // Khi thay đổi danh mục
+    categorySelect.addEventListener('change', function() {
+        loadTemplate(this.value);
+    });
+    
+    // Trigger khi trang load (trường hợp edit)
+    setTimeout(() => {
+        if (categorySelect.value) {
+            console.log('Loading template for category:', categorySelect.value);
+            loadTemplate(categorySelect.value);
+        } else {
+            console.log('No category selected on page load');
+        }
+    }, 500);
+    
+    // Test alert để biết JS có chạy không
+    console.log('Script loaded successfully!');
+});
+</script>
+{% endblock %}

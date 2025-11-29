@@ -1,0 +1,208 @@
+{% extends "admin/base.html" %}
+
+{% block page_title %}Quản lý Banners{% endblock %}
+
+{% block content %}
+
+<!-- Banner Statistics -->
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card bg-gradient-primary text-white">
+            <div class="card-body text-center p-3">
+                <i class="fas fa-images fa-2x mb-2"></i>
+                <h6 class="mb-0">Tổng Banner</h6>
+                <h2 class="mb-0">{{ banners|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-gradient-danger text-white">
+            <div class="card-body text-center p-3">
+                <i class="fas fa-desktop fa-2x mb-2"></i>
+                <h6 class="mb-0">🎠 Carousel</h6>
+                <h2 class="mb-0">{{ banners|selectattr('7', 'eq', 'carousel')|list|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-gradient-info text-white">
+            <div class="card-body text-center p-3">
+                <i class="fas fa-columns fa-2x mb-2"></i>
+                <h6 class="mb-0">📌 Right</h6>
+                <h2 class="mb-0">{{ banners|selectattr('7', 'eq', 'right')|list|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-gradient-purple text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="card-body text-center p-3">
+                <i class="fas fa-th-large fa-2x mb-2"></i>
+                <h6 class="mb-0">📦 Middle</h6>
+                <h2 class="mb-0">{{ banners|selectattr('7', 'in', ['middle-left', 'middle-center', 'middle-right'])|list|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-gradient-warning text-white">
+            <div class="card-body text-center p-3">
+                <i class="fas fa-grip-horizontal fa-2x mb-2"></i>
+                <h6 class="mb-0">⬇️ Bottom</h6>
+                <h2 class="mb-0">{{ banners|selectattr('7', 'eq', 'bottom')|list|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-gradient-success text-white">
+            <div class="card-body text-center p-3">
+                <i class="fas fa-check-circle fa-2x mb-2"></i>
+                <h6 class="mb-0">✅ Active</h6>
+                <h2 class="mb-0">{{ banners|selectattr('8', 'eq', 1)|list|length }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Tabs by Position -->
+<ul class="nav nav-tabs mb-3" id="bannerTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button">
+            <i class="fas fa-list"></i> Tất cả ({{ banners|length }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="carousel-tab" data-bs-toggle="tab" data-bs-target="#carousel" type="button">
+            🎠 Banner To ({{ banners|selectattr('7', 'eq', 'carousel')|list|length }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="right-tab" data-bs-toggle="tab" data-bs-target="#right" type="button">
+            📌 Banner Phải ({{ banners|selectattr('7', 'eq', 'right')|list|length }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="middle-tab" data-bs-toggle="tab" data-bs-target="#middle" type="button">
+            📦 Banner Giữa ({{ banners|selectattr('7', 'in', ['middle-left', 'middle-center', 'middle-right'])|list|length }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="bottom-tab" data-bs-toggle="tab" data-bs-target="#bottom" type="button">
+            ⬇️ Banner Dưới ({{ banners|selectattr('7', 'eq', 'bottom')|list|length }})
+        </button>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content" id="bannerTabContent">
+    <!-- All Banners Tab -->
+    <div class="tab-pane fade show active" id="all" role="tabpanel">
+        {% include 'admin/banner_table.html' %}
+    </div>
+    
+    <!-- Carousel Banners Tab -->
+    <div class="tab-pane fade" id="carousel" role="tabpanel">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> <strong>Banner To (Carousel):</strong> Banner trượt lớn ở đầu trang chủ. Kích thước đề xuất: 1200x400px
+        </div>
+        {% set filtered = banners|selectattr('7', 'eq', 'carousel')|list %}
+        {% include 'admin/banner_table.html' %}
+    </div>
+    
+    <!-- Right Banners Tab -->
+    <div class="tab-pane fade" id="right" role="tabpanel">
+        <div class="alert alert-warning">
+            <i class="fas fa-info-circle"></i> <strong>Banner Phải:</strong> 2 banner nhỏ bên phải trang chủ. Kích thước đề xuất: 400x215px. Chỉ hiển thị 2 banner đầu tiên theo thứ tự.
+        </div>
+        {% set filtered = banners|selectattr('7', 'eq', 'right')|list %}
+        {% include 'admin/banner_table.html' %}
+    </div>
+    
+    <!-- Middle Banners Tab -->
+    <div class="tab-pane fade" id="middle" role="tabpanel">
+        <div class="alert alert-success">
+            <i class="fas fa-info-circle"></i> <strong>Banner Giữa:</strong> 2 banner lớn ở giữa trang (LAPTOP OFFICE, PC Gaming). Kích thước đề xuất: 600x200px
+        </div>
+        {% set filtered = banners|selectattr('7', 'in', ['middle-left', 'middle-center', 'middle-right'])|list %}
+        {% include 'admin/banner_table.html' %}
+    </div>
+    
+    <!-- Bottom Banners Tab -->
+    <div class="tab-pane fade" id="bottom" role="tabpanel">
+        <div class="alert alert-primary">
+            <i class="fas fa-info-circle"></i> <strong>Banner Dưới:</strong> 5 banner deal nhỏ ở dưới (MONITOR, CHI 90K, PC Custom, v.v.). Kích thước đề xuất: 300x160px
+        </div>
+        {% set filtered = banners|selectattr('7', 'eq', 'bottom')|list %}
+        {% include 'admin/banner_table.html' %}
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('admin.banner_add') }}" class="btn btn-success btn-lg px-5">
+            <i class="fas fa-plus-circle"></i> Thêm Banner Mới
+        </a>
+    </div>
+</div>
+
+<!-- Banner Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Preview Banner</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center" id="preview-content">
+                <!-- Preview content will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn xóa banner <strong id="banner-name"></strong>?</p>
+                <p class="text-muted small">Thao tác này không thể hoàn tác!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <form id="delete-form" method="POST" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDelete(bannerId, bannerName) {
+    document.getElementById('banner-name').textContent = bannerName;
+    document.getElementById('delete-form').action = `/admin/banners/${bannerId}/delete`;
+    
+    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+}
+
+function previewBanner(bannerId) {
+    // This function could load banner preview via AJAX
+    // For now, just show a placeholder
+    const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+    modal.show();
+}
+
+// Add drag & drop functionality for reordering (future enhancement)
+function initSortable() {
+    // This would implement sortable functionality for banner ordering
+    // Using libraries like SortableJS
+}
+</script>
+{% endblock %}

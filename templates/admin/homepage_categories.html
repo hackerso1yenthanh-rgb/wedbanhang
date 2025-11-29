@@ -1,0 +1,193 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý Danh mục Trang chủ - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-th-large me-2"></i>Quản lý Danh mục Trang chủ</h2>
+            <p class="text-muted">Quản lý các danh mục sản phẩm hiển thị trên trang chủ</p>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                <i class="fas fa-plus me-2"></i>Thêm Danh mục
+            </button>
+        </div>
+    </div>
+
+    <!-- Categories Grid -->
+    <div class="row g-3">
+        {% for cat in categories %}
+        <div class="col-md-3 col-sm-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="{{ cat[2] }} fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">{{ cat[1] }}</h5>
+                    {% if cat[3] %}
+                    <small class="text-muted d-block mb-2">
+                        <img src="{{ url_for('static', filename='images/' + cat[3]) }}" 
+                             alt="{{ cat[1] }}" 
+                             style="max-height: 60px; max-width: 100px; object-fit: contain;"
+                             onerror="this.style.display='none'">
+                    </small>
+                    {% endif %}
+                    <div class="mb-2">
+                        <span class="badge bg-{{ 'success' if cat[6] else 'secondary' }}">
+                            {{ 'Hiển thị' if cat[6] else 'Ẩn' }}
+                        </span>
+                        <span class="badge bg-info">Thứ tự: {{ cat[5] }}</span>
+                    </div>
+                    <div class="btn-group w-100" role="group">
+                        <button class="btn btn-sm btn-outline-primary" 
+                                onclick="editCategory({{ cat[0] }}, '{{ cat[1] }}', '{{ cat[2] }}', '{{ cat[3] or '' }}', '{{ cat[4] or '' }}', {{ cat[5] }}, {{ cat[6] }})">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <form method="POST" action="{{ url_for('admin.homepage_category_delete', category_id=cat[0]) }}" 
+                              style="display: inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"
+                              onsubmit="return confirm('Xác nhận xóa danh mục này?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Add Category Modal -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.homepage_category_add') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm Danh mục mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tên danh mục *</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Icon (Font Awesome class) *</label>
+                        <input type="text" class="form-control" name="icon" value="fas fa-box" required>
+                        <small class="text-muted">Ví dụ: fas fa-laptop, fas fa-desktop</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Hình ảnh</label>
+                        <input type="file" class="form-control" name="image" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Link URL</label>
+                        <input type="text" class="form-control" name="link_url" placeholder="/products?category=Laptop">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thứ tự hiển thị</label>
+                        <input type="number" class="form-control" name="display_order" value="0">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" name="is_active" value="1" checked>
+                            <label class="form-check-label">Hiển thị trên trang chủ</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Thêm danh mục</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="modal fade" id="editCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="" id="editCategoryForm" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Sửa Danh mục</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tên danh mục *</label>
+                        <input type="text" class="form-control" name="name" id="edit_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Icon (Font Awesome class) *</label>
+                        <input type="text" class="form-control" name="icon" id="edit_icon" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Hình ảnh hiện tại</label>
+                        <div id="current_image"></div>
+                        <label class="form-label mt-2">Thay đổi hình ảnh</label>
+                        <input type="file" class="form-control" name="image" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Link URL</label>
+                        <input type="text" class="form-control" name="link_url" id="edit_link_url">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thứ tự hiển thị</label>
+                        <input type="number" class="form-control" name="display_order" id="edit_display_order">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" name="is_active" id="edit_is_active" value="1">
+                            <label class="form-check-label">Hiển thị trên trang chủ</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editCategory(id, name, icon, image, link_url, display_order, is_active) {
+    document.getElementById('edit_name').value = name;
+    document.getElementById('edit_icon').value = icon;
+    document.getElementById('edit_link_url').value = link_url || '';
+    document.getElementById('edit_display_order').value = display_order;
+    document.getElementById('edit_is_active').checked = is_active == 1;
+    
+    if (image) {
+        document.getElementById('current_image').innerHTML = 
+            '<img src="/static/images/' + image + '" style="max-height: 80px;" onerror="this.style.display=\'none\'">';
+    } else {
+        document.getElementById('current_image').innerHTML = '<small class="text-muted">Chưa có hình ảnh</small>';
+    }
+    
+    document.getElementById('editCategoryForm').action = '/admin/homepage-category/' + id + '/edit';
+    
+    var modal = new bootstrap.Modal(document.getElementById('editCategoryModal'));
+    modal.show();
+}
+</script>
+
+<style>
+.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1) !important;
+}
+</style>
+{% endblock %}

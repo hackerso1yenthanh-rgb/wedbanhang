@@ -1,0 +1,25 @@
+# Supervisor Configuration for Flask App
+# Copy to: /etc/supervisor/conf.d/wedbanhang.conf
+# Commands:
+#   sudo supervisorctl reread
+#   sudo supervisorctl update
+#   sudo supervisorctl start wedbanhang
+#   sudo supervisorctl status
+
+[program:wedbanhang]
+command=/home/webuser/wedbanhang/venv/bin/gunicorn -c /home/webuser/wedbanhang/gunicorn_config.py app:app
+directory=/home/webuser/wedbanhang
+user=webuser
+autostart=true
+autorestart=true
+redirect_stderr=true
+stdout_logfile=/var/log/wedbanhang/out.log
+stderr_logfile=/var/log/wedbanhang/err.log
+environment=PATH="/home/webuser/wedbanhang/venv/bin",FLASK_ENV="production"
+
+# Restart policy
+startsecs=10
+stopwaitsecs=10
+stopasgroup=true
+killasgroup=true
+priority=999

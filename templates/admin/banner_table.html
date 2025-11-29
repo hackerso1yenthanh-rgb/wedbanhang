@@ -1,0 +1,107 @@
+{% set display_banners = filtered if filtered is defined else banners %}
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if display_banners %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 80px;">Preview</th>
+                        <th>Tiêu đề & Link</th>
+                        <th>Vị trí</th>
+                        <th style="width: 100px;">Trạng thái</th>
+                        <th style="width: 150px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for banner in display_banners %}
+                    <tr class="{{ 'table-secondary' if not banner[8] }}">
+                        <td>
+                            <img src="{{ url_for('static', filename='images/' + banner[3]) }}" 
+                                 class="img-thumbnail" style="width: 70px; height: 50px; object-fit: cover;"
+                                 onerror="this.src='https://via.placeholder.com/70x50/f8f9fa/6c757d?text=No+Image'">
+                        </td>
+                        <td>
+                            <div>
+                                <strong class="d-block mb-1" style="font-size: 1.05rem;">{{ banner[1] }}</strong>
+                                {% if banner[2] %}
+                                    <small class="text-muted d-block mb-1">{{ banner[2][:60] }}{% if banner[2]|length > 60 %}...{% endif %}</small>
+                                {% endif %}
+                                {% if banner[4] %}
+                                    <small class="text-primary">
+                                        <i class="fas fa-link"></i> {{ banner[4][:40] }}{% if banner[4]|length > 40 %}...{% endif %}
+                                    </small>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {% if banner[7] == 'carousel' %}
+                                <span class="badge bg-danger mb-1">🎠 Carousel</span>
+                            {% elif banner[7] == 'right' %}
+                                <span class="badge bg-info mb-1">📌 Right</span>
+                            {% elif banner[7] == 'middle-left' %}
+                                <span class="badge bg-purple mb-1" style="background-color: #6f42c1;">📦 Middle Left</span>
+                            {% elif banner[7] == 'middle-center' %}
+                                <span class="badge bg-purple mb-1" style="background-color: #6f42c1;">📦 Middle Center</span>
+                            {% elif banner[7] == 'middle-right' %}
+                                <span class="badge bg-purple mb-1" style="background-color: #6f42c1;">📦 Middle Right</span>
+                            {% elif banner[7] == 'bottom' %}
+                                <span class="badge bg-warning mb-1">⬇️ Bottom</span>
+                            {% elif banner[7] == 'top' %}
+                                <span class="badge bg-primary mb-1">⬆️ Top</span>
+                            {% else %}
+                                <span class="badge bg-secondary mb-1">{{ banner[7] }}</span>
+                            {% endif %}
+                            <br>
+                            <small class="text-muted">
+                                <i class="fas fa-sort-numeric-up"></i> Thứ tự: <strong>{{ banner[9] }}</strong>
+                            </small>
+                        </td>
+                        <td class="text-center">
+                            {% if banner[8] %}
+                                <span class="badge bg-success fs-6 px-3 py-2">
+                                    <i class="fas fa-eye"></i> Hiển thị
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary fs-6 px-3 py-2">
+                                    <i class="fas fa-eye-slash"></i> Ẩn
+                                </span>
+                            {% endif %}
+                            <br>
+                            <small class="text-muted mt-1 d-block">
+                                {{ banner[12][:10] if banner[12] else 'N/A' }}
+                            </small>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('admin.banner_edit', banner_id=banner[0]) }}" 
+                                   class="btn btn-sm btn-outline-primary flex-fill" title="Sửa banner">
+                                    <i class="fas fa-edit"></i> Sửa
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger" 
+                                        onclick="confirmDelete({{ banner[0] }}, '{{ banner[1] }}')" title="Xóa banner">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <div class="mt-1">
+                                <small class="text-muted">ID: {{ banner[0] }}</small>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-images fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">Chưa có banner nào</h5>
+            <p class="text-muted">Thêm banner đầu tiên cho vị trí này!</p>
+            <a href="{{ url_for('admin.banner_add') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Thêm Banner
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng nhập - TechShop{% endblock %}
+
+{% block content %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.auth-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 60px 0;
+}
+
+/* Animated background particles */
+.auth-wrapper::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(252, 70, 107, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 40% 90%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+    animation: float 20s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-20px) scale(1.05); }
+}
+
+/* Glowing orbs */
+.auth-wrapper::after {
+    content: '';
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(126, 34, 206, 0.4) 0%, transparent 70%);
+    border-radius: 50%;
+    top: -200px;
+    right: -200px;
+    animation: pulse 4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.1); }
+}
+
+.auth-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 30px;
+    box-shadow: 
+        0 30px 90px rgba(0, 0, 0, 0.3),
+        0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+    animation: slideUp 0.6s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.auth-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    padding: 60px 40px;
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-header::before {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    top: -150px;
+    left: -150px;
+    animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.auth-header h2 {
+    font-weight: 700;
+    margin: 15px 0 10px;
+    font-size: 2.5rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    position: relative;
+    z-index: 1;
+}
+
+.auth-body {
+    padding: 50px 40px;
+}
+.form-control {
+    border-radius: 15px;
+    padding: 15px 20px;
+    border: 2px solid #e8e8e8;
+    background: #f8f9fa;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 0.95rem;
+}
+
+.form-control:focus {
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+    transform: translateY(-2px);
+}
+
+.form-label {
+    font-weight: 600;
+    color: #2d3436;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+}
+
+.input-group .btn-outline-secondary {
+    border: 2px solid #e8e8e8;
+    background: #f8f9fa;
+    transition: all 0.3s;
+}
+
+.input-group .form-control:focus + .btn-outline-secondary {
+    border-color: #667eea;
+    background: white;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 15px;
+    padding: 15px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s;
+}
+
+.btn-primary:hover::before {
+    left: 100%;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:active {
+    transform: translateY(-1px);
+}
+
+.social-btn {
+    border-radius: 15px;
+    padding: 12px;
+    border: 2px solid #e8e8e8;
+    background: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 500;
+}
+
+.social-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    border-color: currentColor;
+}
+
+.icon-circle {
+    width: 100px;
+    height: 100px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    animation: iconFloat 3s ease-in-out infinite;
+}
+
+@keyframes iconFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.feature-item {
+    padding: 12px 0;
+    opacity: 0;
+    animation: fadeInUp 0.5s ease-out forwards;
+}
+
+.feature-item:nth-child(1) { animation-delay: 0.1s; }
+.feature-item:nth-child(2) { animation-delay: 0.2s; }
+.feature-item:nth-child(3) { animation-delay: 0.3s; }
+.feature-item:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.feature-item i {
+    width: 28px;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+}
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 25px 0;
+}
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #e0e0e0;
+}
+.divider span {
+    padding: 0 10px;
+    color: #999;
+    font-size: 14px;
+}
+</style>
+
+<div class="auth-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-8">
+                <div class="auth-card">
+                    <div class="row g-0">
+                        <!-- Left Side - Form -->
+                        <div class="col-md-6">
+                            <div class="auth-body">
+                                <div class="text-center mb-4">
+                                    <h3 class="fw-bold">Chào mừng trở lại!</h3>
+                                    <p class="text-muted">Đăng nhập để tiếp tục mua sắm</p>
+                                </div>
+
+                                <form method="POST" id="loginForm">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    {% if next %}
+                                    <input type="hidden" name="next" value="{{ next }}">
+                                    {% endif %}
+                                    
+                                    <div class="mb-3">
+                                        <label for="username" class="form-label fw-semibold">
+                                            <i class="fas fa-user text-primary"></i> Tên đăng nhập hoặc Email
+                                        </label>
+                                        <input type="text" class="form-control" id="username" name="username" 
+                                               required placeholder="Nhập tên đăng nhập hoặc email">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="password" class="form-label fw-semibold">
+                                            <i class="fas fa-lock text-primary"></i> Mật khẩu
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="password" name="password" 
+                                                   required placeholder="Nhập mật khẩu">
+                                            <button class="btn btn-outline-secondary" type="button" id="togglePassword" style="border-radius: 0 10px 10px 0;">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3 d-flex justify-content-between align-items-center">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="rememberMe">
+                                            <label class="form-check-label" for="rememberMe">
+                                                Ghi nhớ đăng nhập
+                                            </label>
+                                        </div>
+                                        <a href="#" class="text-decoration-none">Quên mật khẩu?</a>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary w-100 py-3 mb-3">
+                                        <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                                    </button>
+                                </form>
+
+                                {% if config.get('GOOGLE_CLIENT_ID') and config.get('GOOGLE_CLIENT_ID') != 'your-google-client-id.apps.googleusercontent.com' %}
+                                <div class="divider">
+                                    <span>Hoặc đăng nhập bằng</span>
+                                </div>
+
+                                <div class="row g-2">
+                                    {% if config.get('GOOGLE_CLIENT_ID') and config.get('GOOGLE_CLIENT_ID') != 'your-google-client-id.apps.googleusercontent.com' %}
+                                    <div class="col-6">
+                                        <a href="{{ url_for('login_google') }}" class="social-btn btn btn-outline-danger w-100">
+                                            <i class="fab fa-google"></i> Google
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                    {% if config.get('FACEBOOK_CLIENT_ID') and config.get('FACEBOOK_CLIENT_ID') != 'your-facebook-app-id' %}
+                                    <div class="col-6">
+                                        <a href="{{ url_for('login_facebook') }}" class="social-btn btn btn-outline-primary w-100">
+                                            <i class="fab fa-facebook-f"></i> Facebook
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+
+                                <div class="text-center mt-4">
+                                    <p class="text-muted mb-0">
+                                        Chưa có tài khoản? 
+                                        <a href="{{ url_for('register') }}" class="text-decoration-none fw-semibold">Đăng ký ngay</a>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Side - Info -->
+                        <div class="col-md-6">
+                            <div class="auth-header d-flex flex-column justify-content-center" style="height: 100%; min-height: 600px; background-image: url('https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=800'); background-size: cover; background-position: center; background-blend-mode: overlay;">
+                                <div class="text-center position-relative">
+                                    <div class="icon-circle">
+                                        <i class="fas fa-laptop fa-3x"></i>
+                                    </div>
+                                    <h2 class="mb-2">SHOP HÀ PC</h2>
+                                    <p class="mb-5" style="font-size: 1.1rem; opacity: 0.95;">Nền tảng mua sắm công nghệ hàng đầu</p>
+                                    
+                                    <div class="text-start px-4">
+                                        <div class="feature-item">
+                                            <i class="fas fa-check-circle"></i>
+                                            <span style="font-size: 1.05rem;">Sản phẩm chính hãng 100%</span>
+                                        </div>
+                                        <div class="feature-item">
+                                            <i class="fas fa-shipping-fast"></i>
+                                            <span style="font-size: 1.05rem;">Giao hàng nhanh toàn quốc</span>
+                                        </div>
+                                        <div class="feature-item">
+                                            <i class="fas fa-shield-alt"></i>
+                                            <span style="font-size: 1.05rem;">Bảo hành uy tín - Đổi trả dễ dàng</span>
+                                        </div>
+                                        <div class="feature-item">
+                                            <i class="fas fa-headset"></i>
+                                            <span style="font-size: 1.05rem;">Hỗ trợ tư vấn 24/7</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Toggle password visibility
+document.getElementById('togglePassword').addEventListener('click', function() {
+    const password = document.getElementById('password');
+    const icon = this.querySelector('i');
+    
+    if (password.type === 'password') {
+        password.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        password.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+});
+
+// Form validation
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    
+    if (!username) {
+        e.preventDefault();
+        alert('Vui lòng nhập tên đăng nhập hoặc email!');
+        document.getElementById('username').focus();
+        return false;
+    }
+    
+    if (!password) {
+        e.preventDefault();
+        alert('Vui lòng nhập mật khẩu!');
+        document.getElementById('password').focus();
+        return false;
+    }
+});
+
+// Remember me functionality (using localStorage)
+document.addEventListener('DOMContentLoaded', function() {
+    const rememberMe = localStorage.getItem('rememberMe');
+    const savedUsername = localStorage.getItem('savedUsername');
+    
+    if (rememberMe === 'true' && savedUsername) {
+        document.getElementById('username').value = savedUsername;
+        document.getElementById('rememberMe').checked = true;
+    }
+});
+
+document.getElementById('loginForm').addEventListener('submit', function() {
+    const rememberMe = document.getElementById('rememberMe').checked;
+    const username = document.getElementById('username').value.trim();
+    
+    if (rememberMe) {
+        localStorage.setItem('rememberMe', 'true');
+        localStorage.setItem('savedUsername', username);
+    } else {
+        localStorage.removeItem('rememberMe');
+        localStorage.removeItem('savedUsername');
+    }
+});
+
+// Enter key support
+document.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        const form = document.getElementById('loginForm');
+        if (document.activeElement.tagName === 'INPUT') {
+            form.submit();
+        }
+    }
+});
+</script>
+{% endblock %}

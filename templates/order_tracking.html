@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Tra Cứu Đơn Hàng - TechShop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h2 class="mb-4">
+                <i class="fas fa-truck text-primary"></i> 
+                Tra Cứu Đơn Hàng
+            </h2>
+            
+            {% if not session.user_id %}
+            <!-- Form tra cứu cho khách chưa đăng nhập -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-search"></i> Tra cứu đơn hàng
+                    </h5>
+                    <p class="text-muted">
+                        <i class="fas fa-shield-alt text-success"></i> 
+                        Để bảo mật thông tin, vui lòng nhập cả số điện thoại và email đã dùng khi đặt hàng
+                    </p>
+                    
+                    <form method="POST" action="{{ url_for('track_order') }}" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Số điện thoại</label>
+                            <input type="tel" 
+                                   class="form-control form-control-lg" 
+                                   name="phone" 
+                                   placeholder="Ví dụ: 0912345678"
+                                   pattern="[0-9]{10,11}"
+                                   value="{{ search_phone if search_phone else '' }}"
+                                   required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Email</label>
+                            <input type="email" 
+                                   class="form-control form-control-lg" 
+                                   name="email" 
+                                   placeholder="Ví dụ: email@example.com"
+                                   value="{{ search_email if search_email else '' }}"
+                                   required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-search"></i> Tra cứu đơn hàng
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> 
+                <strong>Lưu ý:</strong> Nếu bạn đã có tài khoản, vui lòng 
+                <a href="{{ url_for('login') }}" class="alert-link">đăng nhập</a> 
+                để xem tất cả đơn hàng của bạn.
+            </div>
+            {% endif %}
+            
+            {% if orders %}
+            <!-- Danh sách đơn hàng -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> 
+                        Danh sách đơn hàng 
+                        {% if search_phone and search_email %}
+                        <span class="badge bg-primary">{{ search_phone }} / {{ search_email }}</span>
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Tên khách hàng</th>
+                                    <th>SĐT</th>
+                                    <th>Số SP</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td>
+                                        <strong class="text-primary">#DH{{ order[0] }}</strong>
+                                    </td>
+                                    <td>
+                                        <small>{{ order[3] }}</small>
+                                    </td>
+                                    <td>{{ order[4] }}</td>
+                                    <td>{{ order[5] }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ order[10] }} SP</span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">{{ "{:,.0f}".format(order[2]) }}đ</strong>
+                                    </td>
+                                    <td>
+                                        {% if order[9] == 'pending' %}
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-clock"></i> Chờ xác nhận
+                                            </span>
+                                        {% elif order[9] == 'confirmed' %}
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-check-circle"></i> Đã xác nhận
+                                            </span>
+                                        {% elif order[9] == 'shipping' %}
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-shipping-fast"></i> Đang giao
+                                            </span>
+                                        {% elif order[9] == 'delivered' %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-box-open"></i> Đã giao
+                                            </span>
+                                        {% elif order[9] == 'cancelled' %}
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times-circle"></i> Đã hủy
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('order_detail', order_id=order[0]) }}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i> Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            {% elif search_phone and search_email %}
+            <!-- Không tìm thấy đơn hàng -->
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i> 
+                Không tìm thấy đơn hàng nào với số điện thoại <strong>{{ search_phone }}</strong> và email <strong>{{ search_email }}</strong>
+                <br><small class="text-muted">Vui lòng kiểm tra lại thông tin hoặc liên hệ hotline để được hỗ trợ.</small>
+            </div>
+            {% endif %}
+            
+            {% if not orders and session.user_id %}
+            <!-- User đã đăng nhập nhưng chưa có đơn hàng -->
+            <div class="text-center py-5">
+                <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
+                <h4>Bạn chưa có đơn hàng nào</h4>
+                <p class="text-muted">Hãy khám phá và đặt hàng ngay!</p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">
+                    <i class="fas fa-home"></i> Về trang chủ
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .table thead th {
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .table tbody tr {
+        transition: all 0.2s ease;
+    }
+    
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+        transform: scale(1.01);
+    }
+    
+    .card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    
+    .form-control-lg {
+        border-radius: 10px;
+    }
+    
+    .btn-lg {
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}

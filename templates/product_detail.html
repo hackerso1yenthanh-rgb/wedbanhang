@@ -1,0 +1,1029 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product[1] }} - TechShop{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb & Admin Controls -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('products') }}">Sản phẩm</a></li>
+                {% if product[9] %}
+                    <li class="breadcrumb-item"><a href="{{ url_for('products', category=product[6]) }}">{{ product[9] }}</a></li>
+                {% endif %}
+                <li class="breadcrumb-item active">{{ product[1] }}</li>
+            </ol>
+        </nav>
+        
+        <!-- Admin Quick Actions -->
+        {% if session.user_id and session.is_admin %}
+        <div class="admin-actions">
+            <a href="{{ url_for('admin.product_edit', product_id=product[0]) }}" class="btn btn-warning btn-sm me-2">
+                <i class="fas fa-edit"></i> Chỉnh sửa
+            </a>
+            <a href="{{ url_for('admin.products') }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-cog"></i> Quản lý
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="row">
+        <!-- Product Images Gallery -->
+        <div class="col-md-6 mb-4">
+            <div class="product-image-gallery">
+                <!-- Main Image -->
+                <div class="main-image-container position-relative mb-3">
+                    <img src="{{ url_for('static', filename='images/' + (product[4] or 'placeholder.jpg')) }}" 
+                         class="img-fluid rounded shadow w-100" alt="{{ product[1] }}" id="mainImage" loading="lazy"
+                         style="max-height: 500px; object-fit: contain; background: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%); background-size: 200% 100%; animation: shimmer 1.5s infinite;"
+                         onerror="this.src='https://via.placeholder.com/600x500/f8f9fa/6c757d?text={{ product[1][:20] }}'">
+                    
+                    <!-- Discount Badge -->
+                    <span class="badge bg-danger position-absolute" style="top: 15px; left: 15px; font-size: 1.1rem; padding: 8px 15px;">
+                        -{{ (15 + product[0] % 25) }}%
+                    </span>
+                    
+                    <!-- Stock Status Badge -->
+                    {% if product[6] > 0 %}
+                        <span class="badge bg-success position-absolute" style="top: 15px; right: 15px; font-size: 1rem; padding: 8px 15px;">
+                            <i class="fas fa-check-circle"></i> Còn {{ product[6] }} sp
+                        </span>
+                    {% else %}
+                        <span class="badge bg-danger position-absolute" style="top: 15px; right: 15px; font-size: 1rem; padding: 8px 15px;">
+                            <i class="fas fa-times-circle"></i> Hết hàng
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <!-- Thumbnail Images -->
+                <div class="thumbnail-images d-flex gap-2 overflow-auto pb-2">
+                    <img src="{{ url_for('static', filename='images/' + (product[4] or 'placeholder.jpg')) }}" 
+                         class="thumbnail-img border rounded" style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;"
+                         onclick="changeMainImage(this.src)">
+                    {% for i in range(5) %}
+                    <img src="{{ url_for('static', filename='images/' + (product[4] or 'placeholder.jpg')) }}" 
+                         class="thumbnail-img border rounded opacity-50" style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;"
+                         onclick="changeMainImage(this.src)">
+                    {% endfor %}
+                </div>
+                
+                <!-- Share Buttons -->
+                <div class="share-buttons mt-3 d-flex gap-2">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="shareProduct()">
+                        <i class="fas fa-share-alt"></i> Chia sẻ
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm">
+                        <i class="far fa-heart"></i> Yêu thích
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="col-md-6">
+            <div class="product-details">
+                <!-- Title -->
+                <h1 class="h3 mb-2 fw-bold">{{ product[1] }}</h1>
+                
+                <!-- Rating & Reviews -->
+                <div class="rating-section mb-3 d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-warning text-dark me-2" style="font-size: 0.9rem;">
+                            {{ [4.5, 4.8, 5.0, 4.2, 4.6][product[0] % 5] }}
+                        </span>
+                        <div class="stars">
+                            {% for i in range(5) %}
+                            <i class="fas fa-star text-warning"></i>
+                            {% endfor %}
+                        </div>
+                        <span class="text-muted ms-2">({{ (product[0] * 17) % 300 + 25 }} đánh giá)</span>
+                    </div>
+                    <span class="text-muted">|</span>
+                    <span class="text-muted"><i class="fas fa-shopping-cart"></i> Đã bán {{ (product[0] * 13) % 500 + 50 }}</span>
+                </div>
+                
+                <!-- Category -->
+                {% if product[9] %}
+                <p class="mb-3">
+                    <i class="fas fa-tag text-primary"></i> 
+                    <a href="{{ url_for('products', category=product[6]) }}" class="text-decoration-none">
+                        {{ product[9] }}
+                    </a>
+                </p>
+                {% endif %}
+
+                <!-- Price -->
+                <div class="price-section mb-3 p-3 bg-light rounded">
+                    <div class="d-flex align-items-baseline gap-3 mb-2">
+                        <span class="text-decoration-line-through text-muted" style="font-size: 1.1rem;">
+                            {{ "{:,.0f}".format(product[3] * 1.3) }}₫
+                        </span>
+                        <span class="badge bg-danger" style="font-size: 0.9rem;">
+                            -{{ (15 + product[0] % 25) }}%
+                        </span>
+                    </div>
+                    <div class="d-flex align-items-baseline gap-2">
+                        <span class="h2 text-danger fw-bold mb-0">{{ "{:,.0f}".format(product[3]) }}₫</span>
+                        <small class="text-muted">(Đã bao gồm VAT)</small>
+                    </div>
+                </div>
+
+                <!-- Stock Status -->
+                <div class="stock-section mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <strong>Tình trạng:</strong>
+                        {% if product[6] > 0 %}
+                            <span class="text-success">
+                                <i class="fas fa-check-circle"></i> Còn hàng
+                            </span>
+                        {% else %}
+                            <span class="text-danger">
+                                <i class="fas fa-times-circle"></i> Tạm hết hàng
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Promotions -->
+                <div class="promotions mb-4 border rounded p-3 bg-white">
+                    <h6 class="text-danger mb-3"><i class="fas fa-gift"></i> Khuyến mãi</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2 d-flex align-items-start">
+                            <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                            <span>Giảm ngay <strong>10%</strong> khi mua Microsoft Office kèm laptop. <a href="#" class="text-primary">(Xem thêm)</a></span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-start">
+                            <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                            <span>Ưu đãi <strong>500.000đ</strong> khi nâng cấp RAM với Laptop Gaming. <a href="#" class="text-primary">(Xem thêm)</a></span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-start">
+                            <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                            <span>Ưu đãi <strong>50%</strong> khi mua chuột Laptop Gaming (Tối đa 100.000đ). <a href="#" class="text-primary">(Xem thêm)</a></span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Support Info -->
+                <div class="support-info mb-4 border-top border-bottom py-3">
+                    <div class="row text-center g-3">
+                        <div class="col-6 col-md-3">
+                            <i class="fas fa-shipping-fast text-primary fa-2x mb-2"></i>
+                            <p class="small mb-0">Bảo hành chính hãng 24 tháng</p>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <i class="fas fa-shield-alt text-primary fa-2x mb-2"></i>
+                            <p class="small mb-0">Hỗ trợ đổi mới trong 7 ngày</p>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <i class="fas fa-undo text-primary fa-2x mb-2"></i>
+                            <p class="small mb-0">Miễn phí giao hàng toàn quốc</p>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <i class="fas fa-headset text-primary fa-2x mb-2"></i>
+                            <p class="small mb-0">Hỗ trợ MPOS (Thẻ tín dụng), HDSAISON</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buy Actions -->
+                {% if product[6] > 0 %}
+                <div class="buy-actions d-flex gap-3 mb-4">
+                    {% if session.user_id %}
+                    <form action="{{ url_for('add_to_cart', product_id=product[0]) }}" method="get" class="flex-grow-1">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-danger btn-lg w-100 py-3" style="font-size: 1.1rem;">
+                            <i class="fas fa-shopping-cart"></i> MUA NGAY
+                            <div style="font-size: 0.8rem;">Giao nhanh miễn phí hoặc nhận tại cửa hàng</div>
+                        </button>
+                    </form>
+                    {% else %}
+                    <button type="button" class="btn btn-danger btn-lg w-100 py-3 flex-grow-1" 
+                            onclick="showLoginPrompt()" style="font-size: 1.1rem;">
+                        <i class="fas fa-shopping-cart"></i> MUA NGAY
+                        <div style="font-size: 0.8rem;">Giao nhanh miễn phí hoặc nhận tại cửa hàng</div>
+                    </button>
+                    {% endif %}
+                    
+                    <a href="tel:{{ header_settings[2] if header_settings else '1900.5301' }}" 
+                       class="btn btn-outline-primary btn-lg" style="min-width: 150px; text-decoration: none;">
+                        <i class="fas fa-phone-alt"></i> TƯ VẤN NGAY
+                        <div style="font-size: 0.75rem;">Hotline: {{ header_settings[2] if header_settings else '1900.5301' }}</div>
+                    </a>
+                </div>
+                {% else %}
+                <div class="mb-4">
+                    <button class="btn btn-secondary btn-lg w-100" disabled>
+                        <i class="fas fa-times"></i> Tạm hết hàng
+                    </button>
+                </div>
+                {% endif %}
+
+                <script>
+                function showLoginPrompt() {
+                    if (confirm('Bạn cần đăng nhập để mua hàng. Chuyển đến trang đăng nhập?')) {
+                        window.location.href = "{{ url_for('login') }}?next={{ request.path }}";
+                    }
+                }
+                </script>
+                
+                <!-- Showroom Info -->
+                <div class="showroom-info bg-light p-3 rounded">
+                    <h6 class="mb-3"><i class="fas fa-map-marker-alt text-danger"></i> Showroom HCM</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><i class="fas fa-circle text-danger" style="font-size: 0.4rem;"></i> <strong>78-80-82 Hoàng Hoa Thám, Phường Bảy Hiền, TP.HCM</strong></li>
+                        <li class="mb-2"><i class="fas fa-circle text-danger" style="font-size: 0.4rem;"></i> <strong>905 Kha Vạn Cân, Phường Linh Tây, TP.HCM</strong></li>
+                        <li class="mb-2"><i class="fas fa-circle text-danger" style="font-size: 0.4rem;"></i> <strong>1081-1083 Trần Hưng Đạo, Phường An Dông, TP.HCM</strong></li>
+                        <li class="mb-2"><i class="fas fa-circle text-danger" style="font-size: 0.4rem;"></i> <strong>63 Nguyễn Cửu Vân, Phường Gia Bình, TP.HCM <span class="badge bg-danger">New</span></strong></li>
+                    </ul>
+                    <h6 class="mt-3 mb-2"><i class="fas fa-map-marker-alt text-danger"></i> Showroom HN</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li><i class="fas fa-circle text-danger" style="font-size: 0.4rem;"></i> <strong>162-164 Thái Hà, Phường Đống Đa, Hà Nội</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bundle Products Section -->
+    {% if bundle_products and bundle_products|length > 0 %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="bundle-products-section">
+                <h5 class="fw-bold mb-3 text-danger">
+                    <i class="fas fa-box-open me-2"></i>Sản phẩm mua kèm ({{ bundle_products|length }})
+                </h5>
+                <div class="border rounded p-3 bg-white">
+                    {% for bundle in bundle_products %}
+                    <div class="bundle-item d-flex align-items-center mb-3 pb-3 {% if not loop.last %}border-bottom{% endif %}">
+                        <div class="bundle-check me-3">
+                            <input type="checkbox" class="form-check-input bundle-checkbox" 
+                                   id="bundle_{{ bundle[0] }}" 
+                                   data-product-id="{{ bundle[0] }}"
+                                   data-price="{{ bundle[9] if bundle[9] else bundle[3] }}"
+                                   data-discount="{{ bundle[10] if bundle[10] else 0 }}"
+                                   style="width: 20px; height: 20px; cursor: pointer;">
+                        </div>
+                        <div class="bundle-image me-3">
+                            <img src="{{ url_for('static', filename='images/' + (bundle[4] or 'placeholder.jpg')) }}" 
+                                 alt="{{ bundle[1] }}"
+                                 style="width: 80px; height: 80px; object-fit: contain; border: 1px solid #ddd; border-radius: 8px; padding: 5px;"
+                                 onerror="this.src='https://via.placeholder.com/80?text=Product'">
+                        </div>
+                        <div class="bundle-info flex-grow-1">
+                            <a href="{{ url_for('product_detail', product_id=bundle[0]) }}" 
+                               class="text-decoration-none text-dark">
+                                <h6 class="mb-1" style="font-size: 0.95rem;">{{ bundle[1] }}</h6>
+                            </a>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="text-danger fw-bold">
+                                    {{ "{:,.0f}".format(bundle[9] if bundle[9] else bundle[3]) }}₫
+                                </span>
+                                {% if bundle[10] and bundle[10] > 0 %}
+                                <span class="badge bg-danger">-{{ bundle[10] }}%</span>
+                                {% endif %}
+                                {% if bundle[9] and bundle[9] < bundle[3] %}
+                                <small class="text-muted text-decoration-line-through">
+                                    {{ "{:,.0f}".format(bundle[3]) }}₫
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="bundle-action">
+                            <label for="bundle_{{ bundle[0] }}" class="btn btn-sm btn-outline-danger" style="cursor: pointer;">
+                                <i class="fas fa-plus"></i> Chọn
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="bundle-summary mt-3 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold">Tạm tính:</span>
+                            <span class="bundle-total text-danger fw-bold fs-5">0₫</span>
+                        </div>
+                        <button type="button" class="btn btn-danger w-100 add-bundle-to-cart" disabled>
+                            <i class="fas fa-shopping-cart"></i> Chọn sản phẩm mua kèm
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkboxes = document.querySelectorAll('.bundle-checkbox');
+        const totalElement = document.querySelector('.bundle-total');
+        const addButton = document.querySelector('.add-bundle-to-cart');
+        
+        function updateTotal() {
+            let total = 0;
+            let selectedCount = 0;
+            
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    const price = parseFloat(cb.dataset.price);
+                    total += price;
+                    selectedCount++;
+                }
+            });
+            
+            totalElement.textContent = total.toLocaleString('vi-VN') + '₫';
+            
+            if (selectedCount > 0) {
+                addButton.disabled = false;
+                addButton.innerHTML = `<i class="fas fa-shopping-cart"></i> Thêm ${selectedCount} sản phẩm vào giỏ hàng (${total.toLocaleString('vi-VN')}₫)`;
+            } else {
+                addButton.disabled = true;
+                addButton.innerHTML = '<i class="fas fa-shopping-cart"></i> Chọn sản phẩm mua kèm';
+            }
+        }
+        
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', updateTotal);
+        });
+        
+        addButton.addEventListener('click', function() {
+            const selectedProducts = [];
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    selectedProducts.push(cb.dataset.productId);
+                }
+            });
+            
+            if (selectedProducts.length > 0) {
+                // Thêm từng sản phẩm vào giỏ hàng
+                let addedCount = 0;
+                selectedProducts.forEach(productId => {
+                    fetch('/cart/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            product_id: productId,
+                            quantity: 1
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        addedCount++;
+                        if (addedCount === selectedProducts.length) {
+                            alert('Đã thêm ' + selectedProducts.length + ' sản phẩm vào giỏ hàng!');
+                            window.location.reload();
+                        }
+                    });
+                });
+            }
+        });
+    });
+    </script>
+    {% endif %}
+
+    <!-- Related Products Section -->
+    {% if related_products %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="related-products-section">
+                <h3 class="fw-bold mb-4 d-flex align-items-center">
+                    <i class="fas fa-layer-group text-primary me-2"></i>
+                    Sản phẩm tương tự
+                </h3>
+                <div class="row g-4">
+                    {% for rel_product in related_products %}
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <a href="{{ url_for('product_detail', product_id=rel_product[0]) }}" class="text-decoration-none">
+                            <div class="card h-100 border-0 shadow-sm hover-shadow-lg transition">
+                                <div class="position-relative overflow-hidden">
+                                    <img src="{{ url_for('static', filename='images/' + (rel_product[4] or 'placeholder.jpg')) }}" 
+                                         class="card-img-top" 
+                                         alt="{{ rel_product[1] }}"
+                                         style="height: 200px; object-fit: contain; padding: 15px; background: #f8f9fa;"
+                                         onerror="this.src='https://via.placeholder.com/200?text=Product'">
+                                    <span class="badge bg-danger position-absolute" style="top: 10px; left: 10px; font-size: 0.85rem; padding: 5px 10px;">
+                                        -{{ (10 + rel_product[0] % 25) }}%
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    <h6 class="card-title mb-2" style="font-size: 0.95rem; height: 45px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4;">
+                                        {{ rel_product[1] }}
+                                    </h6>
+                                    <div class="d-flex flex-column gap-1">
+                                        <span class="text-danger fw-bold" style="font-size: 1.1rem;">
+                                            {{ "{:,.0f}".format(rel_product[3]) }}₫
+                                        </span>
+                                        <small class="text-muted text-decoration-line-through">
+                                            {{ "{:,.0f}".format(rel_product[3] * 1.2) }}₫
+                                        </small>
+                                    </div>
+                                    <div class="mt-2">
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-star"></i> {{ [4.5, 4.8, 5.0, 4.2, 4.6][rel_product[0] % 5] }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Product Description Tabs -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <ul class="nav nav-tabs" id="productTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button">
+                        Mô tả sản phẩm
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs" type="button">
+                        Thông số kỹ thuật
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button">
+                        Đánh giá ({{ (product[0] * 17) % 300 + 25 }})
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content border border-top-0 p-4" id="productTabsContent">
+                <div class="tab-pane fade show active" id="description" role="tabpanel">
+                    {% if product[2] %}
+                        <p>{{ product[2] }}</p>
+                    {% else %}
+                        <p>Thông tin chi tiết về sản phẩm đang được cập nhật...</p>
+                    {% endif %}
+                    
+                    <!-- Admin Edit Button in Description -->
+                    {% if session.user_id and session.is_admin %}
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-user-shield"></i> <strong>Admin:</strong> 
+                        <a href="{{ url_for('admin.product_edit', product_id=product[0]) }}" class="alert-link">
+                            Click để chỉnh sửa mô tả chi tiết
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="tab-pane fade" id="specs" role="tabpanel">
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold" width="30%">Tên sản phẩm</td>
+                                <td>{{ product[1] }}</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Danh mục</td>
+                                <td>{{ product[9] or 'Chưa phân loại' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Giá</td>
+                                <td class="text-danger fw-bold">{{ "{:,.0f}".format(product[3]) }}₫</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Tình trạng</td>
+                                <td>
+                                    {% if product[6] > 0 %}
+                                        <span class="text-success">Còn {{ product[6] }} sản phẩm</span>
+                                    {% else %}
+                                        <span class="text-danger">Hết hàng</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Bảo hành</td>
+                                <td>24 tháng chính hãng</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="tab-pane fade" id="reviews" role="tabpanel">
+                    <div class="text-center py-5">
+                        <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                        <h5>Đánh giá sản phẩm</h5>
+                        <p class="text-muted">Chức năng đánh giá đang được phát triển...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+/* Product Detail Page - Professional Styles */
+.product-detail-page {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Main Image Container */
+.main-image-container {
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    background: white;
+}
+
+.main-image-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left 0.7s ease;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.main-image-container:hover::before {
+    left: 100%;
+}
+
+.main-image-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+}
+
+#mainImage {
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: zoom-in;
+}
+
+#mainImage:hover {
+    transform: scale(1.08);
+}
+
+/* Badges */
+.badge {
+    animation: badgePop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+@keyframes badgePop {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Thumbnails */
+.thumbnail-img {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 2px solid #e9ecef !important;
+}
+
+.thumbnail-img:hover {
+    transform: translateY(-3px) scale(1.05);
+    border-color: #007aff !important;
+    box-shadow: 0 5px 15px rgba(0,122,255,0.3);
+    opacity: 1 !important;
+}
+
+/* Share Buttons */
+.share-buttons .btn {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.share-buttons .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.share-buttons .btn:active {
+    transform: translateY(-1px);
+}
+
+/* Product Title */
+.product-details h1 {
+    animation: slideInRight 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+}
+
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* Rating Section */
+.rating-section {
+    animation: slideInRight 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rating-section .stars i {
+    transition: all 0.2s ease;
+}
+
+.rating-section:hover .stars i {
+    transform: scale(1.2);
+    filter: drop-shadow(0 2px 5px rgba(255,193,7,0.6));
+}
+
+.rating-section .stars i:nth-child(1) { transition-delay: 0s; }
+.rating-section .stars i:nth-child(2) { transition-delay: 0.05s; }
+.rating-section .stars i:nth-child(3) { transition-delay: 0.1s; }
+.rating-section .stars i:nth-child(4) { transition-delay: 0.15s; }
+.rating-section .stars i:nth-child(5) { transition-delay: 0.2s; }
+
+/* Price Section */
+.price-section {
+    animation: zoomIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 2px solid transparent;
+    transition: all 0.4s ease;
+}
+
+@keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.price-section:hover {
+    border-color: #dc3545;
+    box-shadow: 0 8px 25px rgba(220,53,69,0.2);
+    transform: translateY(-3px);
+}
+
+.price-section .h2 {
+    animation: priceGlow 2s ease-in-out infinite;
+}
+
+@keyframes priceGlow {
+    0%, 100% { text-shadow: 0 0 10px rgba(220,53,69,0.3); }
+    50% { text-shadow: 0 0 20px rgba(220,53,69,0.6); }
+}
+
+/* Promotions */
+.promotions {
+    animation: slideInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: all 0.4s ease;
+}
+
+.promotions:hover {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transform: translateY(-3px);
+}
+
+.promotions li {
+    transition: all 0.3s ease;
+}
+
+.promotions li:hover {
+    transform: translateX(5px);
+    color: #007aff;
+}
+
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Support Info */
+.support-info {
+    animation: slideInUp 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.support-info > div > div {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 12px;
+}
+
+.support-info > div > div:hover {
+    background: #f8f9fa;
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.support-info i {
+    transition: all 0.3s ease;
+}
+
+.support-info > div > div:hover i {
+    transform: scale(1.2) rotate(5deg);
+    color: #007aff !important;
+}
+
+/* Buy Actions */
+.buy-actions {
+    animation: slideInUp 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.buy-actions .btn {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.buy-actions .btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.buy-actions .btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.buy-actions .btn:hover {
+    transform: translateY(-5px) scale(1.03);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+}
+
+.buy-actions .btn:active {
+    transform: translateY(-2px) scale(1.01);
+}
+
+/* Showroom Info */
+.showroom-info {
+    animation: slideInUp 1.1s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: all 0.4s ease;
+}
+
+.showroom-info:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    transform: translateY(-3px);
+}
+
+.showroom-info li {
+    transition: all 0.3s ease;
+}
+
+.showroom-info li:hover {
+    transform: translateX(5px);
+    color: #007aff;
+}
+
+/* Tabs */
+.nav-tabs {
+    border-bottom: 3px solid #e9ecef;
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    color: #6c757d;
+    font-weight: 600;
+    padding: 15px 25px;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+}
+
+.nav-tabs .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #007aff, #00c6ff);
+    transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nav-tabs .nav-link:hover::after,
+.nav-tabs .nav-link.active::after {
+    width: 100%;
+}
+
+.nav-tabs .nav-link:hover {
+    color: #007aff;
+    transform: translateY(-3px);
+}
+
+.nav-tabs .nav-link.active {
+    color: #007aff;
+    background: transparent;
+}
+
+.tab-content {
+    animation: tabFadeIn 0.5s ease;
+    border-radius: 0 8px 8px 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+@keyframes tabFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Breadcrumb */
+.breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: #6c757d;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.breadcrumb-item a:hover {
+    color: #007aff;
+    transform: translateX(3px);
+    display: inline-block;
+}
+
+/* Admin Actions */
+.admin-actions .btn {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.admin-actions .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* Related Products Title */
+.related-products-title {
+    animation: slideInLeft 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* Related Products Section */
+.related-products-section {
+    animation: fadeInUp 0.8s ease-out;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.related-products-section .card {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    overflow: hidden;
+}
+
+.related-products-section .card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.15) !important;
+}
+
+.related-products-section .card img {
+    transition: transform 0.3s ease;
+}
+
+.related-products-section .card:hover img {
+    transform: scale(1.1);
+}
+
+.related-products-section .card-title {
+    color: #2d3436;
+    transition: color 0.3s ease;
+}
+
+.related-products-section .card:hover .card-title {
+    color: #0984e3;
+}
+
+.hover-shadow-lg {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.transition {
+    transition: all 0.3s ease;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .buy-actions {
+        flex-direction: column !important;
+    }
+    
+    .buy-actions > * {
+        width: 100% !important;
+    }
+    
+    #mainImage:hover {
+        transform: scale(1.05);
+    }
+}
+</style>
+
+<script>
+// Save product to recently viewed
+(function() {
+    const productId = {{ product[0] }};
+    const productName = "{{ product[1]|safe }}";
+    const productImage = "{{ product[4] or 'placeholder.jpg' }}";
+    const productPrice = {{ product[3] }};
+    
+    // Save to localStorage
+    const RECENTLY_VIEWED_KEY = 'recently_viewed_products';
+    const MAX_RECENT_PRODUCTS = 8;
+    
+    let recent = [];
+    try {
+        const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
+        recent = stored ? JSON.parse(stored) : [];
+    } catch(e) {
+        recent = [];
+    }
+    
+    // Remove if already exists
+    recent = recent.filter(p => p.id !== productId);
+    
+    // Add to beginning
+    recent.unshift({
+        id: productId,
+        name: productName,
+        image: productImage,
+        price: productPrice,
+        timestamp: Date.now()
+    });
+    
+    // Keep only MAX_RECENT_PRODUCTS
+    recent = recent.slice(0, MAX_RECENT_PRODUCTS);
+    
+    try {
+        localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(recent));
+    } catch(e) {
+        // Silent fail for localStorage errors
+    }
+})();
+
+// Change main image when clicking thumbnail
+function changeMainImage(src) {
+    document.getElementById('mainImage').src = src;
+    
+    // Update active thumbnail
+    document.querySelectorAll('.thumbnail-img').forEach(img => {
+        img.classList.remove('border-primary', 'opacity-100');
+        img.classList.add('opacity-50');
+        if (img.src === src) {
+            img.classList.remove('opacity-50');
+            img.classList.add('border-primary', 'opacity-100', 'border-3');
+        }
+    });
+}
+
+// Share product
+function shareProduct() {
+    const url = window.location.href;
+    const title = '{{ product[1] }}';
+    
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            url: url
+        }).catch(() => {});
+    } else {
+        // Fallback: copy to clipboard
+        navigator.clipboard.writeText(url).then(() => {
+            alert('Đã copy link sản phẩm!');
+        });
+    }
+}
+
+// Image zoom effect
+document.getElementById('mainImage').addEventListener('mouseenter', function() {
+    this.style.transform = 'scale(1.05)';
+    this.style.transition = 'transform 0.3s ease';
+});
+
+document.getElementById('mainImage').addEventListener('mouseleave', function() {
+    this.style.transform = 'scale(1)';
+});
+
+// Smooth scroll to tabs
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href !== '#') {
+            e.preventDefault();
+            document.querySelector(href).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

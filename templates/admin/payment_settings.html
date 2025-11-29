@@ -1,0 +1,280 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý Thanh toán - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-credit-card"></i> Cấu hình Phương thức Thanh toán</h2>
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#addPaymentModal">
+            <i class="fas fa-plus"></i> Thêm phương thức
+        </button>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Payment Methods Cards -->
+    <div class="row g-4">
+        {% for payment in payment_methods %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 {% if not payment[2] %}border-secondary opacity-75{% endif %}">
+                <div class="card-header d-flex justify-content-between align-items-center" 
+                     style="background: {% if payment[2] %}linear-gradient(135deg, #E30019 0%, #c00015 100%){% else %}#6c757d{% endif %}; color: white;">
+                    <h5 class="mb-0">
+                        <i class="fas {% if payment[1] == 'COD' %}fa-truck{% elif payment[1] == 'Bank Transfer' %}fa-university{% elif payment[1] == 'Momo' %}fa-wallet{% else %}fa-credit-card{% endif %}"></i>
+                        {{ payment[1] }}
+                    </h5>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" 
+                               onchange="togglePayment({{ payment[0] }}, this.checked)"
+                               {% if payment[2] %}checked{% endif %} style="cursor: pointer;">
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if payment[3] %}
+                    <p class="mb-2">
+                        <strong><i class="fas fa-university"></i> Ngân hàng:</strong><br>
+                        {{ payment[3] }}
+                    </p>
+                    {% endif %}
+                    
+                    {% if payment[4] %}
+                    <p class="mb-2">
+                        <strong><i class="fas fa-hashtag"></i> Số tài khoản:</strong><br>
+                        <code class="bg-light p-1 rounded">{{ payment[4] }}</code>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="copyToClipboard('{{ payment[4] }}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </p>
+                    {% endif %}
+                    
+                    {% if payment[5] %}
+                    <p class="mb-2">
+                        <strong><i class="fas fa-user"></i> Tên tài khoản:</strong><br>
+                        {{ payment[5] }}
+                    </p>
+                    {% endif %}
+                    
+                    {% if payment[6] %}
+                    <div class="text-center my-3">
+                        <img src="{{ url_for('static', filename='images/' + payment[6]) }}" 
+                             alt="QR Code" 
+                             class="img-fluid" 
+                             style="max-width: 200px; border: 2px solid #ddd; border-radius: 8px;"
+                             onerror="this.src='https://via.placeholder.com/200x200/f8f9fa/6c757d?text=QR+Code'">
+                        <p class="small text-muted mt-2">QR Code thanh toán</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if payment[7] %}
+                    <div class="alert alert-info small mb-0">
+                        <i class="fas fa-info-circle"></i> {{ payment[7] }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-warning flex-fill" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#editPaymentModal{{ payment[0] }}">
+                            <i class="fas fa-edit"></i> Chỉnh sửa
+                        </button>
+                        <button class="btn btn-sm btn-danger" 
+                                onclick="deletePayment({{ payment[0] }}, '{{ payment[1] }}')">
+                            <i class="fas fa-trash"></i> Xóa
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Modal -->
+        <div class="modal fade" id="editPaymentModal{{ payment[0] }}" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <form method="POST" action="{{ url_for('admin.edit_payment_method', payment_id=payment[0]) }}" 
+                          enctype="multipart/form-data">
+                        <div class="modal-header" style="background: #E30019; color: white;">
+                            <h5 class="modal-title">Chỉnh sửa: {{ payment[1] }}</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Tên phương thức *</label>
+                                        <input type="text" name="payment_method" class="form-control" 
+                                               value="{{ payment[1] }}" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Ngân hàng</label>
+                                        <input type="text" name="bank_name" class="form-control" 
+                                               value="{{ payment[3] or '' }}"
+                                               placeholder="VD: VietcomBank, Techcombank">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Số tài khoản / SĐT</label>
+                                        <input type="text" name="account_number" class="form-control" 
+                                               value="{{ payment[4] or '' }}"
+                                               placeholder="VD: 1234567890">
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Tên chủ tài khoản</label>
+                                        <input type="text" name="account_name" class="form-control" 
+                                               value="{{ payment[5] or '' }}"
+                                               placeholder="VD: SHOP HA PC">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">QR Code</label>
+                                        {% if payment[6] %}
+                                        <div class="mb-2">
+                                            <img src="{{ url_for('static', filename='images/' + payment[6]) }}" 
+                                                 style="max-height: 100px;">
+                                            <p class="small text-muted mb-0">QR hiện tại: {{ payment[6] }}</p>
+                                        </div>
+                                        {% endif %}
+                                        <input type="file" name="qr_code_file" class="form-control" accept="image/*">
+                                        <small class="text-muted">Upload QR Code mới (nếu có)</small>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Ghi chú</label>
+                                        <textarea name="notes" class="form-control" rows="3">{{ payment[7] or '' }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-check form-switch">
+                                <input type="checkbox" name="is_enabled" class="form-check-input" 
+                                       {% if payment[2] %}checked{% endif %}>
+                                <label class="form-check-label">Kích hoạt phương thức này</label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Add Payment Modal -->
+<div class="modal fade" id="addPaymentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.add_payment_method') }}" enctype="multipart/form-data">
+                <div class="modal-header" style="background: #E30019; color: white;">
+                    <h5 class="modal-title"><i class="fas fa-plus"></i> Thêm Phương thức Thanh toán</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Tên phương thức *</label>
+                                <input type="text" name="payment_method" class="form-control" required
+                                       placeholder="VD: ZaloPay, VNPay">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Ngân hàng</label>
+                                <input type="text" name="bank_name" class="form-control"
+                                       placeholder="VD: VietcomBank, Techcombank">
+                                <small class="text-muted">Chỉ dùng cho chuyển khoản ngân hàng</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Số tài khoản / SĐT</label>
+                                <input type="text" name="account_number" class="form-control"
+                                       placeholder="VD: 1234567890">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Tên chủ tài khoản</label>
+                                <input type="text" name="account_name" class="form-control"
+                                       placeholder="VD: SHOP HA PC">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">QR Code</label>
+                                <input type="file" name="qr_code_file" class="form-control" accept="image/*">
+                                <small class="text-muted">Upload ảnh QR Code (PNG, JPG)</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Ghi chú</label>
+                                <textarea name="notes" class="form-control" rows="3" 
+                                          placeholder="Hướng dẫn hoặc lưu ý cho khách hàng"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-check form-switch">
+                        <input type="checkbox" name="is_enabled" class="form-check-input" checked>
+                        <label class="form-check-label">Kích hoạt ngay</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Thêm mới</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePayment(paymentId, isEnabled) {
+    fetch('/admin/payment-methods/' + paymentId + '/toggle', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({is_enabled: isEnabled})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+}
+
+function deletePayment(paymentId, paymentName) {
+    if (confirm('Xóa phương thức thanh toán "' + paymentName + '"?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/admin/payment-methods/' + paymentId + '/delete';
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Đã copy: ' + text);
+    });
+}
+</script>
+{% endblock %}

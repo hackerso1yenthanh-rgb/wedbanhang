@@ -1,0 +1,259 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý Footer - Admin{% endblock %}
+
+{% block page_title %}Quản lý Footer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-shoe-prints"></i> Cấu hình Footer Website
+                </h5>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addItemModal">
+                    <i class="fas fa-plus"></i> Thêm mới
+                </button>
+            </div>
+            <div class="card-body">
+                <!-- Tabs -->
+                <ul class="nav nav-tabs mb-4" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#company">
+                            <i class="fas fa-building"></i> Thông tin công ty
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#support">
+                            <i class="fas fa-headset"></i> Hỗ trợ khách hàng
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#about">
+                            <i class="fas fa-info-circle"></i> Về chúng tôi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#social">
+                            <i class="fas fa-share-alt"></i> Mạng xã hội
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#payment">
+                            <i class="fas fa-credit-card"></i> Thanh toán
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#business">
+                            <i class="fas fa-certificate"></i> Giấy phép
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    {% for section_name, items in sections.items() %}
+                    <div class="tab-pane fade {% if section_name == 'company' %}show active{% endif %}" id="{{ section_name }}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th width="5%">#</th>
+                                        <th width="15%">Tiêu đề</th>
+                                        <th width="30%">Nội dung</th>
+                                        <th width="20%">Link</th>
+                                        <th width="10%">Icon</th>
+                                        <th width="8%">Thứ tự</th>
+                                        <th width="7%">Trạng thái</th>
+                                        <th width="10%">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in items %}
+                                    <tr>
+                                        <td>{{ item[0] }}</td>
+                                        <td>{{ item[2] }}</td>
+                                        <td>
+                                            <small>{{ item[3][:50] if item[3] else '' }}{{ '...' if item[3] and item[3]|length > 50 else '' }}</small>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ item[4] if item[4] else '-' }}</small>
+                                        </td>
+                                        <td>
+                                            {% if item[5] %}
+                                            <i class="{{ item[5] }} fa-lg text-primary"></i>
+                                            {% else %}
+                                            -
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ item[6] }}</td>
+                                        <td>
+                                            {% if item[7] == 1 %}
+                                            <span class="badge bg-success">Hiện</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">Ẩn</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary" 
+                                                    onclick="editItem({{ item|tojson }})"
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#editItemModal">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <form method="POST" 
+                                                  action="{{ url_for('admin.delete_footer_item', item_id=item[0]) }}" 
+                                                  style="display: inline;">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"
+                                                  onsubmit="return confirm('Bạn có chắc muốn xóa?')">
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% if not items %}
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted">Chưa có dữ liệu</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Footer -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-eye"></i> Xem trước Footer
+                </h5>
+            </div>
+            <div class="card-body">
+                <iframe src="{{ url_for('index') }}" style="width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 8px;"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm mới -->
+<div class="modal fade" id="addItemModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm item Footer mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin.add_footer_item') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Section</label>
+                        <select class="form-select" name="section" required>
+                            <option value="company">Thông tin công ty</option>
+                            <option value="support">Hỗ trợ khách hàng</option>
+                            <option value="about">Về chúng tôi</option>
+                            <option value="social">Mạng xã hội</option>
+                            <option value="payment">Thanh toán</option>
+                            <option value="business">Giấy phép</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tiêu đề</label>
+                        <input type="text" class="form-control" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nội dung</label>
+                        <textarea class="form-control" name="content" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Link (nếu có)</label>
+                        <input type="text" class="form-control" name="link" placeholder="https://...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Icon (Font Awesome class)</label>
+                        <input type="text" class="form-control" name="icon" placeholder="fas fa-phone">
+                        <small class="text-muted">Ví dụ: fas fa-phone, fab fa-facebook, ...</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thứ tự hiển thị</label>
+                        <input type="number" class="form-control" name="display_order" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Lưu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Chỉnh sửa -->
+<div class="modal fade" id="editItemModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chỉnh sửa item Footer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="editForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tiêu đề</label>
+                        <input type="text" class="form-control" name="title" id="edit_title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nội dung</label>
+                        <textarea class="form-control" name="content" id="edit_content" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Link</label>
+                        <input type="text" class="form-control" name="link" id="edit_link">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Icon</label>
+                        <input type="text" class="form-control" name="icon" id="edit_icon">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thứ tự</label>
+                        <input type="number" class="form-control" name="display_order" id="edit_order">
+                    </div>
+                    <div class="form-check mb-3">
+                        <input type="checkbox" class="form-check-input" name="is_enabled" id="edit_enabled">
+                        <label class="form-check-label" for="edit_enabled">Hiển thị</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Cập nhật
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editItem(item) {
+    document.getElementById('edit_title').value = item[2];
+    document.getElementById('edit_content').value = item[3] || '';
+    document.getElementById('edit_link').value = item[4] || '';
+    document.getElementById('edit_icon').value = item[5] || '';
+    document.getElementById('edit_order').value = item[6];
+    document.getElementById('edit_enabled').checked = item[7] == 1;
+    
+    document.getElementById('editForm').action = '/admin/footer/edit/' + item[0];
+}
+</script>
+{% endblock %}

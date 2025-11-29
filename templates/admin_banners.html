@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý Banner - Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-images"></i> Quản lý Banner</h1>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addBannerModal">
+                    <i class="fas fa-plus"></i> Thêm Banner
+                </button>
+            </div>
+
+            <!-- Tabs for different banner types -->
+            <ul class="nav nav-tabs mb-4" id="bannerTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="main-tab" data-bs-toggle="tab" data-bs-target="#main-banners" type="button" role="tab">
+                        <i class="fas fa-desktop"></i> Banner Chính ({{ main_banners|length }})
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="right-tab" data-bs-toggle="tab" data-bs-target="#right-banners" type="button" role="tab">
+                        <i class="fas fa-columns"></i> Banner Phải ({{ right_banners|length }})
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="bottom-tab" data-bs-toggle="tab" data-bs-target="#bottom-banners" type="button" role="tab">
+                        <i class="fas fa-grip-horizontal"></i> Banner Dưới ({{ bottom_banners|length }})
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="bannerTabsContent">
+                <!-- Main Banners Tab -->
+                <div class="tab-pane fade show active" id="main-banners" role="tabpanel">
+                    <div class="row">
+                        {% for banner in main_banners %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-primary">Banner Chính</span>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                            <i class="fas fa-ellipsis-v"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="#" onclick="editBanner({{ banner[0] }})">
+                                                <i class="fas fa-edit"></i> Chỉnh sửa
+                                            </a></li>
+                                            <li><a class="dropdown-item text-danger" href="#" onclick="deleteBanner({{ banner[0] }})">
+                                                <i class="fas fa-trash"></i> Xóa
+                                            </a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="banner-preview" style="height: 200px; background: {{ banner[10] }}; position: relative;">
+                                    <img src="{{ url_for('static', filename='images/' + banner[3]) }}" 
+                                         alt="{{ banner[1] }}" class="img-fluid h-100 w-100" 
+                                         style="object-fit: cover; opacity: 0.7;"
+                                         onerror="this.style.display='none'">
+                                    <div class="position-absolute top-50 start-50 translate-middle text-white text-center">
+                                        <h6>{{ banner[1] }}</h6>
+                                        <small>{{ banner[2] }}</small>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ banner[1] }}</h6>
+                                    <p class="card-text text-muted small">{{ banner[2][:50] }}...</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-{{ 'success' if banner[8] else 'secondary' }}">
+                                            {{ 'Active' if banner[8] else 'Inactive' }}
+                                        </span>
+                                        <small class="text-muted">Thứ tự: {{ banner[9] }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Right Banners Tab -->
+                <div class="tab-pane fade" id="right-banners" role="tabpanel">
+                    <div class="row">
+                        {% for banner in right_banners %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-info">Banner Phải</span>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                            <i class="fas fa-ellipsis-v"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="#" onclick="editBanner({{ banner[0] }})">
+                                                <i class="fas fa-edit"></i> Chỉnh sửa
+                                            </a></li>
+                                            <li><a class="dropdown-item text-danger" href="#" onclick="deleteBanner({{ banner[0] }})">
+                                                <i class="fas fa-trash"></i> Xóa
+                                            </a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="banner-preview" style="height: 120px; background: {{ banner[10] }}; position: relative;">
+                                    <img src="{{ url_for('static', filename='images/' + banner[3]) }}" 
+                                         alt="{{ banner[1] }}" class="img-fluid h-100 w-100" 
+                                         style="object-fit: cover; opacity: 0.7;"
+                                         onerror="this.style.display='none'">
+                                    <div class="position-absolute top-50 start-50 translate-middle text-white text-center">
+                                        <h6 class="small">{{ banner[1] }}</h6>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ banner[1] }}</h6>
+                                    <p class="card-text text-muted small">{{ banner[2][:40] }}...</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-{{ 'success' if banner[8] else 'secondary' }}">
+                                            {{ 'Active' if banner[8] else 'Inactive' }}
+                                        </span>
+                                        <small class="text-muted">{{ banner[7] }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Bottom Banners Tab -->
+                <div class="tab-pane fade" id="bottom-banners" role="tabpanel">
+                    <div class="row">
+                        {% for banner in bottom_banners %}
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-warning text-dark">Banner Dưới</span>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                            <i class="fas fa-ellipsis-v"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="#" onclick="editBanner({{ banner[0] }})">
+                                                <i class="fas fa-edit"></i> Chỉnh sửa
+                                            </a></li>
+                                            <li><a class="dropdown-item text-danger" href="#" onclick="deleteBanner({{ banner[0] }})">
+                                                <i class="fas fa-trash"></i> Xóa
+                                            </a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="banner-preview" style="height: 100px; background: {{ banner[10] }}; position: relative;">
+                                    <img src="{{ url_for('static', filename='images/' + banner[3]) }}" 
+                                         alt="{{ banner[1] }}" class="img-fluid h-100 w-100" 
+                                         style="object-fit: cover; opacity: 0.7;"
+                                         onerror="this.style.display='none'">
+                                    <div class="position-absolute top-50 start-50 translate-middle text-white text-center">
+                                        <small class="fw-bold">{{ banner[1] }}</small>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <h6 class="card-title small">{{ banner[1] }}</h6>
+                                    <p class="card-text text-muted small">{{ banner[2][:30] }}...</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-{{ 'success' if banner[8] else 'secondary' }}">
+                                            {{ 'Active' if banner[8] else 'Inactive' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Banner Modal -->
+<div class="modal fade" id="addBannerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm Banner Mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('add_banner') }}" method="post" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Tiêu đề *</label>
+                                <input type="text" class="form-control" name="title" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Phụ đề</label>
+                                <input type="text" class="form-control" name="subtitle">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Link URL</label>
+                                <input type="url" class="form-control" name="link_url" placeholder="/products">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Text Button</label>
+                                <input type="text" class="form-control" name="button_text" placeholder="Xem ngay">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Loại Banner *</label>
+                                <select class="form-control" name="banner_type" required onchange="updatePositions()">
+                                    <option value="main">Banner Chính</option>
+                                    <option value="small">Banner Nhỏ</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Vị trí *</label>
+                                <select class="form-control" name="position" required id="positionSelect">
+                                    <option value="main-1">Chính - Slide 1</option>
+                                    <option value="main-2">Chính - Slide 2</option>
+                                    <option value="main-3">Chính - Slide 3</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Màu nền</label>
+                                <input type="color" class="form-control" name="background_color" value="#007bff">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Thứ tự hiển thị</label>
+                                <input type="number" class="form-control" name="display_order" value="1" min="1">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Hình ảnh *</label>
+                        <input type="file" class="form-control" name="image" accept="image/*" required>
+                        <div class="form-text">Hỗ trợ: JPG, PNG, GIF. Tối đa 5MB.</div>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="is_active" checked>
+                        <label class="form-check-label">Kích hoạt banner</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">Thêm Banner</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa banner này không? Hành động này không thể hoàn tác.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <a href="#" class="btn btn-danger" id="confirmDelete">Xóa</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updatePositions() {
+    const bannerType = document.querySelector('[name="banner_type"]').value;
+    const positionSelect = document.getElementById('positionSelect');
+    
+    positionSelect.innerHTML = '';
+    
+    if (bannerType === 'main') {
+        const mainOptions = [
+            {value: 'main-1', text: 'Chính - Slide 1'},
+            {value: 'main-2', text: 'Chính - Slide 2'},
+            {value: 'main-3', text: 'Chính - Slide 3'}
+        ];
+        mainOptions.forEach(opt => {
+            const option = document.createElement('option');
+            option.value = opt.value;
+            option.textContent = opt.text;
+            positionSelect.appendChild(option);
+        });
+    } else {
+        const smallOptions = [
+            {value: 'right-1', text: 'Bên phải - Vị trí 1'},
+            {value: 'right-2', text: 'Bên phải - Vị trí 2'},
+            {value: 'right-3', text: 'Bên phải - Vị trí 3'},
+            {value: 'bottom-1', text: 'Dưới cùng - Vị trí 1'},
+            {value: 'bottom-2', text: 'Dưới cùng - Vị trí 2'},
+            {value: 'bottom-3', text: 'Dưới cùng - Vị trí 3'},
+            {value: 'bottom-4', text: 'Dưới cùng - Vị trí 4'}
+        ];
+        smallOptions.forEach(opt => {
+            const option = document.createElement('option');
+            option.value = opt.value;
+            option.textContent = opt.text;
+            positionSelect.appendChild(option);
+        });
+    }
+}
+
+function editBanner(id) {
+    // Implement edit functionality
+    window.location.href = `/admin/banners/edit/${id}`;
+}
+
+function deleteBanner(id) {
+    document.getElementById('confirmDelete').href = `/admin/banners/delete/${id}`;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+// Initialize position options on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updatePositions();
+});
+</script>
+{% endblock %}

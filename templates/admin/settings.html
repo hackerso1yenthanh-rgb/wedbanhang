@@ -1,0 +1,57 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Cài đặt hệ thống - Admin{% endblock %}
+
+{% block page_title %}Cài đặt hệ thống{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-cogs"></i> Cài đặt hệ thống</h2>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.settings_update') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <h5 class="mb-3"><i class="fas fa-store"></i> Thông tin website</h5>
+                    
+                    {% for setting in settings %}
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <strong>{{ setting[3] or setting[1] }}</strong>
+                        </label>
+                        {% if setting[1] in ['site_description'] %}
+                        <textarea class="form-control" name="setting_{{ setting[1] }}" rows="3">{{ setting[2] or '' }}</textarea>
+                        {% else %}
+                        <input type="text" class="form-control" name="setting_{{ setting[1] }}" value="{{ setting[2] or '' }}">
+                        {% endif %}
+                        <small class="text-muted">Key: {{ setting[1] }}</small>
+                    </div>
+                    
+                    {% if loop.index == 4 %}
+                    <hr class="my-4">
+                    <h5 class="mb-3"><i class="fas fa-link"></i> Mạng xã hội</h5>
+                    {% elif loop.index == 6 %}
+                    <hr class="my-4">
+                    <h5 class="mb-3"><i class="fas fa-sliders-h"></i> Cấu hình</h5>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" onclick="location.reload()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Lưu cài đặt
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

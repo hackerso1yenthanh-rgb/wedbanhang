@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Chi Tiết Đơn Hàng #DH{{ order[0] }} - TechShop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-file-invoice text-primary"></i> 
+                    Chi Tiết Đơn Hàng #DH{{ order[0] }}
+                </h2>
+                <a href="{{ url_for('orders') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+            
+            <!-- Trạng thái đơn hàng -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="mb-2">Trạng thái đơn hàng</h5>
+                            {% if order[9] == 'pending' %}
+                                <span class="badge bg-warning text-dark fs-6 px-3 py-2">
+                                    <i class="fas fa-clock"></i> Chờ xác nhận
+                                </span>
+                                <p class="text-muted mt-2 mb-0">Đơn hàng đang chờ được xử lý</p>
+                            {% elif order[9] == 'confirmed' %}
+                                <span class="badge bg-info fs-6 px-3 py-2">
+                                    <i class="fas fa-check-circle"></i> Đã xác nhận
+                                </span>
+                                <p class="text-muted mt-2 mb-0">Đơn hàng đã được xác nhận và đang chuẩn bị</p>
+                            {% elif order[9] == 'shipping' %}
+                                <span class="badge bg-primary fs-6 px-3 py-2">
+                                    <i class="fas fa-shipping-fast"></i> Đang giao hàng
+                                </span>
+                                <p class="text-muted mt-2 mb-0">Đơn hàng đang trên đường giao đến bạn</p>
+                            {% elif order[9] == 'delivered' %}
+                                <span class="badge bg-success fs-6 px-3 py-2">
+                                    <i class="fas fa-box-open"></i> Đã giao hàng
+                                </span>
+                                <p class="text-muted mt-2 mb-0">Đơn hàng đã được giao thành công</p>
+                            {% elif order[9] == 'cancelled' %}
+                                <span class="badge bg-danger fs-6 px-3 py-2">
+                                    <i class="fas fa-times-circle"></i> Đã hủy
+                                </span>
+                                <p class="text-muted mt-2 mb-0">Đơn hàng đã bị hủy</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <p class="text-muted mb-1">Ngày đặt hàng</p>
+                            <h6>{{ order[3] }}</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <!-- Thông tin khách hàng -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0">
+                                <i class="fas fa-user text-primary"></i> Thông tin khách hàng
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="text-muted small">Họ tên</label>
+                                <p class="fw-bold mb-0">{{ order[4] }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="text-muted small">Số điện thoại</label>
+                                <p class="fw-bold mb-0">
+                                    <i class="fas fa-phone text-success"></i> {{ order[5] }}
+                                </p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="text-muted small">Email</label>
+                                <p class="fw-bold mb-0">
+                                    <i class="fas fa-envelope text-primary"></i> {{ order[6] if order[6] else 'Không có' }}
+                                </p>
+                            </div>
+                            <div>
+                                <label class="text-muted small">Địa chỉ giao hàng</label>
+                                <p class="fw-bold mb-0">
+                                    <i class="fas fa-map-marker-alt text-danger"></i> {{ order[7] }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tổng thanh toán -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0">
+                                <i class="fas fa-credit-card text-success"></i> Thông tin thanh toán
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="text-muted">Tạm tính</span>
+                                <span class="fw-bold">{{ "{:,.0f}".format(order[2] - 30000) }}đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="text-muted">Phí vận chuyển</span>
+                                <span class="fw-bold">{{ "{:,.0f}".format(30000) }}đ</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between mb-3">
+                                <h5 class="mb-0">Tổng cộng</h5>
+                                <h5 class="mb-0 text-danger">{{ "{:,.0f}".format(order[2]) }}đ</h5>
+                            </div>
+                            
+                            {% if order[8] %}
+                            <div class="alert alert-info mt-3 mb-0">
+                                <small>
+                                    <i class="fas fa-sticky-note"></i> 
+                                    <strong>Ghi chú:</strong> {{ order[8] }}
+                                </small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Danh sách sản phẩm -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-box text-warning"></i> Danh sách sản phẩm
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order_items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ item[6] }}" 
+                                                 alt="{{ item[5] }}"
+                                                 class="rounded me-3"
+                                                 style="width: 60px; height: 60px; object-fit: cover;">
+                                            <div>
+                                                <h6 class="mb-1">{{ item[5] }}</h6>
+                                                <small class="text-muted">SKU: #{{ item[2] }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <span class="badge bg-secondary">x{{ item[3] }}</span>
+                                    </td>
+                                    <td class="text-end align-middle">
+                                        {{ "{:,.0f}".format(item[4]) }}đ
+                                    </td>
+                                    <td class="text-end align-middle">
+                                        <strong class="text-primary">
+                                            {{ "{:,.0f}".format(item[3] * item[4]) }}đ
+                                        </strong>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hỗ trợ -->
+            <div class="alert alert-light border mt-4">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-headset fa-2x text-primary me-3"></i>
+                    <div>
+                        <h6 class="mb-1">Cần hỗ trợ?</h6>
+                        <p class="mb-0 text-muted">
+                            Liên hệ hotline: <strong class="text-primary">1900.0000</strong> <!-- Thay bằng hotline thật -->
+                            hoặc email: <strong class="text-primary">support@techshop.vn</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    
+    .table thead th {
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .badge.fs-6 {
+        font-size: 1rem !important;
+    }
+</style>
+{% endblock %}

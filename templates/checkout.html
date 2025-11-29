@@ -1,0 +1,703 @@
+{% extends "base.html" %}
+
+{% block title %}Thanh toán - TechShop{% endblock %}
+
+{% block content %}
+<style>
+    .checkout-page {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+        padding: 40px 0;
+    }
+    
+    /* Progress Steps */
+    .checkout-steps {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    
+    .step-line {
+        position: absolute;
+        top: 25px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: #e0e0e0;
+        z-index: 0;
+    }
+    
+    .step-item {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+    }
+    
+    .step-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #e0e0e0;
+        color: #999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-size: 20px;
+        transition: all 0.3s;
+    }
+    
+    .step-item.active .step-circle {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .step-label {
+        font-size: 14px;
+        font-weight: 500;
+        color: #666;
+    }
+    
+    .step-item.active .step-label {
+        color: #667eea;
+        font-weight: 600;
+    }
+    
+    /* Cards */
+    .info-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border: none;
+        overflow: hidden;
+        margin-bottom: 25px;
+        transition: transform 0.3s;
+    }
+    
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+    
+    .card-header-custom {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px 25px;
+        border: none;
+    }
+    
+    .card-header-custom h5 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 18px;
+    }
+    
+    .card-header-custom i {
+        margin-right: 10px;
+        font-size: 20px;
+    }
+    
+    .card-body-custom {
+        padding: 30px 25px;
+    }
+    
+    /* Form Controls */
+    .form-label-custom {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .form-control-custom {
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 12px 15px;
+        transition: all 0.3s;
+        font-size: 15px;
+    }
+    
+    .form-control-custom:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+    }
+    
+    /* Payment Methods */
+    .payment-method-card {
+        border: 3px solid #e0e0e0;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: white;
+        position: relative;
+    }
+    
+    .payment-method-card:hover {
+        border-color: #667eea;
+        transform: translateX(5px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.15);
+    }
+    
+    .payment-method-card.selected {
+        border-color: #28a745;
+        background: linear-gradient(135deg, #f0fff4 0%, #e8f5e9 100%);
+        box-shadow: 0 5px 20px rgba(40, 167, 69, 0.2);
+    }
+    
+    .payment-method-card.selected::before {
+        content: '\f00c';
+        font-family: 'Font Awesome 5 Free';
+        font-weight: 900;
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        color: #28a745;
+        font-size: 24px;
+    }
+    
+    .payment-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin-right: 20px;
+    }
+    
+    .payment-icon.cod {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+        color: white;
+    }
+    
+    .payment-icon.bank {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+    }
+    
+    .payment-icon.ewallet {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+    
+    .payment-details-box {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 12px;
+        padding: 25px;
+        margin-top: 20px;
+        border: 2px dashed #667eea;
+    }
+    
+    .bank-info-item {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .bank-info-item strong {
+        color: #667eea;
+        display: block;
+        margin-bottom: 5px;
+        font-size: 13px;
+    }
+    
+    .bank-info-value {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .copy-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 8px;
+        font-size: 13px;
+        transition: all 0.3s;
+        margin-left: 10px;
+    }
+    
+    .copy-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .qr-code-box {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .qr-code-box img {
+        max-width: 220px;
+        border: 3px solid #667eea;
+        border-radius: 10px;
+        padding: 10px;
+    }
+    
+    /* Order Summary */
+    .order-summary-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        position: sticky;
+        top: 20px;
+    }
+    
+    .summary-header {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px 15px 0 0;
+    }
+    
+    .product-item-mini {
+        display: flex;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .product-item-mini:last-child {
+        border-bottom: none;
+    }
+    
+    .product-img-mini {
+        width: 70px;
+        height: 70px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-right: 15px;
+        border: 2px solid #f0f0f0;
+    }
+    
+    .product-info-mini h6 {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #333;
+    }
+    
+    .product-quantity {
+        display: inline-block;
+        background: #f0f0f0;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #666;
+    }
+    
+    .product-price {
+        font-size: 15px;
+        font-weight: 700;
+        color: #f5576c;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        font-size: 15px;
+    }
+    
+    .summary-total {
+        background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%);
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+    
+    .summary-total .h4 {
+        margin: 0;
+        color: #dc3545;
+        font-weight: 700;
+    }
+    
+    .btn-checkout {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        padding: 18px;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 700;
+        width: 100%;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .btn-checkout:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+        color: white;
+    }
+    
+    .security-badge {
+        text-align: center;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-top: 15px;
+    }
+    
+    .security-badge i {
+        color: #28a745;
+        font-size: 24px;
+        margin-bottom: 5px;
+    }
+    
+    .upload-area {
+        border: 2px dashed #667eea;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        background: #f8f9ff;
+        transition: all 0.3s;
+    }
+    
+    .upload-area:hover {
+        background: #f0f3ff;
+        border-color: #5568d3;
+    }
+</style>
+
+<div class="checkout-page">
+    <div class="container">
+        <!-- Progress Steps -->
+        <div class="checkout-steps mb-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="d-flex justify-content-between align-items-center position-relative">
+                        <div class="step-line"></div>
+                        <div class="step-item active">
+                            <div class="step-circle">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="step-label">Giỏ hàng</div>
+                        </div>
+                        <div class="step-item active">
+                            <div class="step-circle">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <div class="step-label">Thanh toán</div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-circle">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="step-label">Hoàn tất</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" id="checkoutForm">
+            <div class="row">
+                <!-- Left Column - Forms -->
+                <div class="col-lg-8">
+                    <!-- Shipping Information -->
+                    <div class="info-card">
+                        <div class="card-header-custom">
+                            <h5><i class="fas fa-shipping-fast"></i> Thông tin giao hàng</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-custom">Họ và tên <span class="text-danger">*</span></label>
+                                    <input type="text" name="customer_name" class="form-control form-control-custom" required
+                                           value="{{ session.username if session.user_id else '' }}" placeholder="Nguyễn Văn A">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-custom">Số điện thoại <span class="text-danger">*</span></label>
+                                    <input type="tel" name="phone" class="form-control form-control-custom" required
+                                           pattern="[0-9]{10,11}" placeholder="0912345678">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label-custom">Email</label>
+                                <input type="email" name="email" class="form-control form-control-custom" 
+                                       placeholder="email@example.com">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label-custom">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                                <textarea name="address" class="form-control form-control-custom" rows="2" required
+                                          placeholder="Số nhà, tên đường..."></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label-custom">Tỉnh/Thành phố <span class="text-danger">*</span></label>
+                                    <select name="city" class="form-select form-control-custom" required>
+                                        <option value="">Chọn tỉnh/thành</option>
+                                        <option value="TP.HCM">TP. Hồ Chí Minh</option>
+                                        <option value="Hà Nội">Hà Nội</option>
+                                        <option value="Đà Nẵng">Đà Nẵng</option>
+                                        <option value="Cần Thơ">Cần Thơ</option>
+                                        <option value="Khác">Tỉnh khác</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label-custom">Quận/Huyện <span class="text-danger">*</span></label>
+                                    <input type="text" name="district" class="form-control form-control-custom" required placeholder="Quận 1">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label-custom">Phường/Xã <span class="text-danger">*</span></label>
+                                    <input type="text" name="ward" class="form-control form-control-custom" required placeholder="Phường Bến Nghé">
+                                </div>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label-custom">Ghi chú đơn hàng</label>
+                                <textarea name="notes" class="form-control form-control-custom" rows="2"
+                                          placeholder="Ghi chú về đơn hàng, ví dụ: thời gian hay chỉ dẫn địa điểm giao hàng chi tiết hơn..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Methods -->
+                    <div class="info-card">
+                        <div class="card-header-custom" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">
+                            <h5><i class="fas fa-wallet"></i> Phương thức thanh toán</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            {% for method in payment_methods %}
+                            <div class="payment-method-card {% if loop.first %}selected{% endif %}" 
+                                 data-method-id="{{ method[0] }}"
+                                 onclick="selectPayment({{ method[0] }})">
+                                <div class="d-flex align-items-center">
+                                    <input type="radio" name="payment_method_id" value="{{ method[0] }}" 
+                                           id="payment_{{ method[0] }}" {% if loop.first %}checked{% endif %}
+                                           style="display: none;">
+                                    
+                                    {% if 'COD' in method[1] or 'Tiền mặt' in method[1] %}
+                                    <div class="payment-icon cod">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    </div>
+                                    {% elif 'Bank' in method[1] or 'Chuyển khoản' in method[1] %}
+                                    <div class="payment-icon bank">
+                                        <i class="fas fa-university"></i>
+                                    </div>
+                                    {% else %}
+                                    <div class="payment-icon ewallet">
+                                        <i class="fas fa-mobile-alt"></i>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="flex-grow-1">
+                                        <h5 class="mb-1" style="font-weight: 700;">{{ method[1] }}</h5>
+                                        <p class="text-muted mb-0" style="font-size: 14px;">{{ method[7] or 'Phương thức thanh toán an toàn' }}</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Payment Details -->
+                                {% if method[3] %}
+                                <div class="payment-details-box {% if not loop.first %}d-none{% endif %}" id="details_{{ method[0] }}">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="bank-info-item">
+                                                <strong><i class="fas fa-building"></i> Ngân hàng</strong>
+                                                <div class="bank-info-value">{{ method[3] }}</div>
+                                            </div>
+                                            
+                                            <div class="bank-info-item">
+                                                <strong><i class="fas fa-credit-card"></i> Số tài khoản</strong>
+                                                <div class="bank-info-value">
+                                                    {{ method[4] }}
+                                                    <button type="button" class="copy-btn" onclick="copyText('{{ method[4] }}', event)">
+                                                        <i class="fas fa-copy"></i> Copy
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="bank-info-item">
+                                                <strong><i class="fas fa-user"></i> Chủ tài khoản</strong>
+                                                <div class="bank-info-value">{{ method[5] }}</div>
+                                            </div>
+                                            
+                                            <div class="bank-info-item" style="border-left-color: #dc3545;">
+                                                <strong><i class="fas fa-comment-alt"></i> Nội dung chuyển khoản</strong>
+                                                <div class="bank-info-value text-danger">
+                                                    <code id="transfer_{{ method[0] }}" style="font-size: 15px;">DH[MaDH] [SDT]</code>
+                                                    <button type="button" class="copy-btn" style="background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%);" 
+                                                            onclick="copyText(document.getElementById('transfer_{{ method[0] }}').textContent, event)">
+                                                        <i class="fas fa-copy"></i> Copy
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <div class="qr-code-box">
+                                                {% if method[6] %}
+                                                <img src="{{ url_for('static', filename='images/' + method[6]) }}" 
+                                                     alt="QR Code" class="img-fluid mb-3"
+                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                                <div style="display:none;">
+                                                    <i class="fas fa-qrcode" style="font-size: 80px; color: #ddd;"></i>
+                                                    <p class="text-muted mt-2">QR Code chưa có</p>
+                                                </div>
+                                                <p class="text-muted mb-0" style="font-size: 13px;">
+                                                    <i class="fas fa-mobile-alt"></i> Quét mã QR để chuyển khoản nhanh
+                                                </p>
+                                                {% else %}
+                                                <i class="fas fa-qrcode" style="font-size: 80px; color: #ddd;"></i>
+                                                <p class="text-muted mt-3 mb-0">QR Code chưa có</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Upload Payment Proof -->
+                                    <div class="upload-area mt-4">
+                                        <i class="fas fa-cloud-upload-alt" style="font-size: 36px; color: #667eea; margin-bottom: 10px;"></i>
+                                        <h6 style="font-weight: 600; color: #667eea;">Tải lên ảnh chuyển khoản</h6>
+                                        <input type="file" name="payment_proof" class="form-control" accept="image/*" style="margin-top: 10px;">
+                                        <small class="text-muted d-block mt-2">
+                                            <i class="fas fa-info-circle"></i> Tải lên ảnh để xác nhận thanh toán nhanh hơn (không bắt buộc)
+                                        </small>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - Order Summary -->
+                <div class="col-lg-4">
+                    <div class="order-summary-card">
+                        <div class="summary-header">
+                            <h5 class="mb-0" style="font-weight: 700;">
+                                <i class="fas fa-shopping-bag"></i> Đơn hàng của bạn
+                            </h5>
+                            <small style="opacity: 0.9;">{{ cart_items|length }} sản phẩm</small>
+                        </div>
+                        
+                        <div class="p-4">
+                            <!-- Product List -->
+                            <div style="max-height: 350px; overflow-y: auto; margin-bottom: 20px;">
+                                {% for item in cart_items %}
+                                <div class="product-item-mini">
+                                    <img src="{{ url_for('static', filename='images/' + (item[5] or 'placeholder.jpg')) }}" 
+                                         alt="{{ item[3] }}" class="product-img-mini"
+                                         onerror="this.src='https://via.placeholder.com/70'">
+                                    <div class="flex-grow-1">
+                                        <h6>{{ item[3][:45] }}{% if item[3]|length > 45 %}...{% endif %}</h6>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="product-quantity">x{{ item[1] }}</span>
+                                            <span class="product-price">{{ "{:,.0f}".format(item[6]) }}₫</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            <!-- Summary Calculations -->
+                            <div style="border-top: 2px dashed #e0e0e0; padding-top: 20px;">
+                                <div class="summary-row">
+                                    <span style="color: #666;">Tạm tính:</span>
+                                    <span style="font-weight: 600;">{{ "{:,.0f}".format(subtotal) }}₫</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span style="color: #666;">Phí vận chuyển:</span>
+                                    <span style="font-weight: 600; color: #28a745;">
+                                        {% if subtotal >= 500000 %}
+                                            <i class="fas fa-gift"></i> Miễn phí
+                                        {% else %}
+                                            30,000₫
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                
+                                <div class="summary-total">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="h5 mb-0" style="font-weight: 700;">Tổng cộng:</span>
+                                        <span class="h4 mb-0">{{ "{:,.0f}".format(total) }}₫</span>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn-checkout">
+                                    <i class="fas fa-check-circle"></i> Đặt hàng ngay
+                                </button>
+                                
+                                <div class="security-badge">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <div style="font-size: 13px; color: #666; font-weight: 500;">
+                                        Thông tin được bảo mật & an toàn
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function selectPayment(methodId) {
+    // Remove selected class from all cards
+    document.querySelectorAll('.payment-method-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    // Add selected class to clicked card
+    event.currentTarget.classList.add('selected');
+    
+    // Check the radio button
+    document.getElementById('payment_' + methodId).checked = true;
+    
+    // Hide all payment details
+    document.querySelectorAll('.payment-details-box').forEach(box => {
+        box.classList.add('d-none');
+    });
+    
+    // Show selected payment details
+    const details = document.getElementById('details_' + methodId);
+    if (details) {
+        details.classList.remove('d-none');
+    }
+}
+
+function copyText(text, event) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    navigator.clipboard.writeText(text).then(() => {
+        const btn = event.currentTarget;
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i> Đã copy';
+        btn.style.background = 'linear-gradient(135deg, #28a745 0%, #5cb85c 100%)';
+        
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.style.background = '';
+        }, 2000);
+    }).catch(() => {
+        alert('Không thể sao chép. Vui lòng copy thủ công.');
+    });
+}
+
+// Form validation
+document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+    const phone = document.querySelector('input[name="phone"]').value;
+    if (!/^[0-9]{10,11}$/.test(phone)) {
+        e.preventDefault();
+        alert('Số điện thoại không hợp lệ! Vui lòng nhập 10-11 chữ số.');
+        return false;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,231 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Cấu hình Header - Admin{% endblock %}
+
+{% block page_title %}Cấu hình Header{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="fas fa-paint-brush"></i> Cấu hình hiển thị</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label">Logo hình ảnh</label>
+                        {% if settings and settings[6] %}
+                        <div class="mb-2">
+                            <img src="{{ url_for('static', filename='images/' + settings[6]) }}" 
+                                 alt="Current Logo" 
+                                 style="max-height: 80px; background: #E30019; padding: 10px; border-radius: 8px;">
+                            <p class="text-muted small mb-0">Logo hiện tại: {{ settings[6] }}</p>
+                        </div>
+                        {% endif %}
+                        <input type="file" class="form-control" name="logo_file" accept="image/*">
+                        <small class="text-muted">
+                            Tải lên logo (PNG, JPG, SVG). Kích thước đề xuất: 200x60px hoặc tỷ lệ tương tự. 
+                            Nếu không tải lên, sẽ hiển thị Logo Text bên dưới.
+                        </small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Logo Text (dự phòng)</label>
+                        <input type="text" class="form-control" name="logo_text" 
+                               value="{{ settings[1] if settings else 'GEARVN.COM' }}">
+                        <small class="text-muted">Hiển thị khi không có logo hình ảnh</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-bookmark"></i> Favicon (Icon tab trình duyệt)
+                            <span class="badge bg-info">Mới</span>
+                        </label>
+                        <input type="file" class="form-control" name="favicon_file" accept=".ico,.png,.jpg">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> 
+                            Tải lên file .ico hoặc .png (khuyến nghị 32x32px). Icon sẽ hiển thị trên tab trình duyệt.
+                        </small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Hotline</label>
+                        <input type="text" class="form-control" name="hotline" 
+                               value="{{ settings[2] if settings else '1900.5301' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Banner khuyến mãi trên cùng</label>
+                        <input type="text" class="form-control" name="promo_banner_text" 
+                               value="{{ settings[3] if settings else 'Mua PC tặng màn 240Hz' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Màu header</label>
+                        <input type="color" class="form-control form-control-color" name="header_color" 
+                               value="{{ settings[4] if settings else '#E30019' }}">
+                        <small class="text-muted">Mặc định: #E30019 (đỏ GearvN)</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="show_promo_banner" id="show_promo_banner"
+                                   {% if not settings or settings[5] %}checked{% endif %}>
+                            <label class="form-check-label" for="show_promo_banner">
+                                Hiển thị banner khuyến mãi
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Lưu cấu hình
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="fas fa-bars"></i> Quản lý Menu</h5>
+                <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addMenuModal">
+                    <i class="fas fa-plus"></i> Thêm menu
+                </button>
+            </div>
+            <div class="card-body">
+                <h6 class="text-primary">Top Menu (Hot Deal, Laptop, Tin tức)</h6>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Tiêu đề</th>
+                            <th>Link</th>
+                            <th>Icon</th>
+                            <th>Thứ tự</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for menu in menu_items %}
+                            {% if menu[6] == 'top' %}
+                            <tr>
+                                <td>{{ menu[1] }}</td>
+                                <td><small>{{ menu[2] }}</small></td>
+                                <td><i class="fas {{ menu[3] }}"></i></td>
+                                <td>{{ menu[4] }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('admin.menu_item_delete', menu_id=menu[0]) }}" 
+                                          style="display: inline;" onsubmit="return confirm('Xóa menu này?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <h6 class="text-success mt-4">Main Menu (Dịch vụ, Thu cũ, Tra cứu)</h6>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Tiêu đề</th>
+                            <th>Link</th>
+                            <th>Icon</th>
+                            <th>Thứ tự</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for menu in menu_items %}
+                            {% if menu[6] == 'main' %}
+                            <tr>
+                                <td>{{ menu[1] }}</td>
+                                <td><small>{{ menu[2] }}</small></td>
+                                <td><i class="fas {{ menu[3] }}"></i></td>
+                                <td>{{ menu[4] }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('admin.menu_item_delete', menu_id=menu[0]) }}" 
+                                          style="display: inline;" onsubmit="return confirm('Xóa menu này?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h6><i class="fas fa-eye"></i> Xem trước</h6>
+            </div>
+            <div class="card-body p-0">
+                <div style="background: {{ settings[4] if settings else '#E30019' }}; padding: 15px; color: white;">
+                    <h5 class="mb-0"><i class="fas fa-gamepad"></i> {{ settings[1] if settings else 'GEARVN.COM' }}</h5>
+                    <small><i class="fas fa-phone"></i> {{ settings[2] if settings else '1900.5301' }}</small>
+                </div>
+                {% if not settings or settings[5] %}
+                <div style="background: {{ settings[4] if settings else '#E30019' }}; color: white; padding: 8px; text-align: center;">
+                    <i class="fas fa-gift"></i> {{ settings[3] if settings else 'Mua PC tặng màn 240Hz' }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Menu Modal -->
+<div class="modal fade" id="addMenuModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> Thêm Menu Item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin.menu_item_add') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tiêu đề</label>
+                        <input type="text" class="form-control" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Link</label>
+                        <input type="text" class="form-control" name="link" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Icon (FontAwesome class)</label>
+                        <input type="text" class="form-control" name="icon" placeholder="fa-fire">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Loại menu</label>
+                        <select class="form-select" name="menu_type" required>
+                            <option value="top">Top Menu (nổi bật trên cùng)</option>
+                            <option value="main">Main Menu (menu chính)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thứ tự</label>
+                        <input type="number" class="form-control" name="display_order" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Thêm menu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
